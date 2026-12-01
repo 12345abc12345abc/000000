@@ -431,8 +431,19 @@
   }
   .ieg-modal .ieg-circle { position: absolute; background: rgba(210,210,215,0.24); color: #FFFFFF; }
   .ieg-modal .ieg-circle:hover { background: rgba(210,210,215,0.5); color: #FFFFFF; }
-  .ieg-modal .is-prev { left: clamp(10px, 2vw, 26px); top: 50%; margin-top: -22px; }
-  .ieg-modal .is-next { right: clamp(10px, 2vw, 26px); top: 50%; margin-top: -22px; }
+  /* 넘김 화살표는 크고 또렷하게(사용자 요청): 흰 원 + 굵은 화살표, hover 시 빨강 */
+  .ieg-modal .is-prev, .ieg-modal .is-next {
+    top: 50%; width: 72px; height: 72px; margin-top: -36px;
+    background: #FFFFFF; color: var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .ieg-modal .is-prev:hover, .ieg-modal .is-next:hover { background: var(--red); color: #FFFFFF; }
+  .ieg-modal .is-prev svg, .ieg-modal .is-next svg { width: 32px; height: 32px; display: block; }
+  .ieg-modal .is-prev { left: clamp(10px, 2.5vw, 36px); }
+  .ieg-modal .is-next { right: clamp(10px, 2.5vw, 36px); }
+  @media (max-width: 640px) {
+    .ieg-modal .is-prev, .ieg-modal .is-next { width: 56px; height: 56px; margin-top: -28px; }
+    .ieg-modal .is-prev svg, .ieg-modal .is-next svg { width: 26px; height: 26px; }
+  }
   .ieg-modal .is-close { top: clamp(12px, 2.5vw, 28px); right: clamp(12px, 2.5vw, 28px); }
   .ieg-modal-label {
     position: absolute; bottom: clamp(12px, 2.5vw, 28px); left: 50%; transform: translateX(-50%);
@@ -634,8 +645,8 @@
 <sc-if value="{{ modalOpen }}" hint-placeholder-val="{{ false }}">
   <div class="ieg-modal" onClick="{{ closeModal }}">
     {{ modalImage }}
-    <button class="ieg-circle is-prev" onClick="{{ prevPage }}" aria-label="이전 면">‹</button>
-    <button class="ieg-circle is-next" onClick="{{ nextPage }}" aria-label="다음 면">›</button>
+    <button class="ieg-circle is-prev" onClick="{{ prevPage }}" aria-label="이전 면"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="ieg-circle is-next" onClick="{{ nextPage }}" aria-label="다음 면"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <div class="ieg-modal-label">{{ pageLabel }}</div>
     <button class="ieg-circle is-close" onClick="{{ closeModal }}" aria-label="닫기">×</button>
   </div>

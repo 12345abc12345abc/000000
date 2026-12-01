@@ -317,7 +317,8 @@
       flex: 1 1 auto; min-height: 0;
       /* 한 줄 = 사진 칸(16:9 ~ 4:3 사이에서 남는 높이만큼 커짐) · 날짜 칸 · 제목 칸(그래도 남는 높이는 제목 아래 여백).
          한 줄 안의 카드들은 이 칸을 같이 써서 사진·날짜·제목이 같은 선에서 시작한다. 카드 폭 = (패널 안 폭 − 칸 간격 2개) / 3 */
-      grid-auto-rows: minmax(calc((100cqw - 32px) / 3 * 0.5625), calc((100cqw - 32px) / 3 * 0.75)) auto minmax(0, 1fr);
+      /* 제목 칸은 제 높이 아래로 줄지 않는다(줄면 긴 제목이 아랫줄 사진 위로 겹친다). 자리가 모자라면 사진이 21:9 근처까지 납작해진다. */
+      grid-auto-rows: minmax(calc((100cqw - 32px) / 3 * 0.42), calc((100cqw - 32px) / 3 * 0.75)) auto minmax(auto, 1fr);
       row-gap: 0;
     }
     .ieg-home .ieg-story { grid-row: span 3; display: grid; grid-template-rows: subgrid; gap: 0; min-height: 0; }

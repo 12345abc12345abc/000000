@@ -312,10 +312,10 @@
     .ieg-home-tile { min-height: calc(100vh - var(--nav-h) - 1px); display: flex; flex-direction: column; }
     .ieg-home { flex: 1 0 auto; width: 100%; }
     /* 지면 높이 = 화면 − 머리 막대(81) − 타일 여백(24+28) − 패널 위아래 여백 − 제목·호 표시(92) − 더보기(--more-h) − 여유 6px.
-       여러 장이면 같은 높이로 나란히 놓고, 칸 폭을 넘으면 함께 줄어든다. */
+       − 광고 띠(--reel-h + --reel-gap). 여러 장이면 같은 높이로 나란히 놓고, 칸 폭을 넘으면 함께 줄어든다. */
     .ieg-home-nl {
       --more-h: 84px;
-      --nl-h: max(160px, calc(100vh - var(--nav-h) - 1px - 52px - 2 * clamp(20px, 2.4vw, 28px) - 92px - var(--more-h) - 6px));
+      --nl-h: max(160px, calc(100vh - var(--nav-h) - 1px - 52px - 2 * clamp(20px, 2.4vw, 28px) - 92px - var(--more-h) - 6px - var(--reel-h) - var(--reel-gap)));
     }
     .ieg-home .ieg-pages { display: flex; justify-content: center; gap: 16px; }
     .ieg-home .ieg-sheet { flex: 0 1 auto; width: auto; }
@@ -341,22 +341,23 @@
     .ieg-home .ieg-story-title { margin-bottom: 18px; align-self: start; }
     .ieg-home .ieg-story-img { aspect-ratio: auto; margin: 0; height: 100%; }
   }
-  /* 한 화면에 들어오게: 높이 1000px 미만이면 사진을 납작하게·간격을 좁게 해서 카드 두 줄(6건)을 넣고,
+  /* (아래 높이 기준들은 광고 띠 높이(약 12vh + 20px)만큼 올려 잡았다. 지금 값 1060·1000·900·790·745, 띠를 빼면 원래 값 999·939·819·719·659로 되돌린다.)
+     한 화면에 들어오게: 높이 1000px 미만이면 사진을 납작하게·간격을 좁게 해서 카드 두 줄(6건)을 넣고,
      높이 940px 미만이면 카드 한 줄(3건)만 둔다(더보기 버튼 둘레에 여유를 두기 위해). */
-  @media (min-width: 1024px) and (max-height: 999px) {
+  @media (min-width: 1024px) and (max-height: 1060px) {
     .ieg-lead-img { aspect-ratio: 2 / 1; }
     .ieg-stories { margin-top: 14px; padding-top: 14px; row-gap: 14px; }
     .ieg-story { gap: 4px; }
     .ieg-story-img { aspect-ratio: 21 / 9; margin-bottom: 2px; }
     .ieg-story-title { font-size: 14px; }
   }
-  @media (min-width: 1024px) and (max-height: 939px) {
+  @media (min-width: 1024px) and (max-height: 1000px) {
     .ieg-stories .ieg-story:nth-child(n+4) { display: none; }
     /* 카드가 한 줄이면 남는 높이를 카드 위아래에 고르게 나눈다(제목 아래만 비지 않게) */
     .ieg-home .ieg-stories { grid-auto-rows: minmax(calc((100cqw - 32px) / 3 * 0.45), calc((100cqw - 32px) / 3 * 0.75)) auto auto; align-content: center; }
   }
   /* 아주 낮은 화면(높이 820px 미만): 머리기사 사진을 조금 납작하게, 간격을 조금 좁게 해서 더보기까지 패널 안에 들어오게 한다 */
-  @media (min-width: 1024px) and (max-height: 819px) {
+  @media (min-width: 1024px) and (max-height: 900px) {
     .ieg-lead-img { aspect-ratio: 12 / 5; }
     .ieg-stories { margin-top: 10px; padding-top: 10px; }
     .ieg-home .ieg-more { padding-top: 18px; }
@@ -364,10 +365,10 @@
   }
   /* 높이 720px 미만: 머리기사 사진을 더 납작하게(3:1) 해서 카드 줄이 들어갈 자리를 만든다.
      660px 미만은 카드 줄을 두면 머리기사와 겹치므로 머리기사와 더보기만 둔다. */
-  @media (min-width: 1024px) and (max-height: 719px) {
+  @media (min-width: 1024px) and (max-height: 790px) {
     .ieg-home .ieg-lead-img { aspect-ratio: 3 / 1; }
   }
-  @media (min-width: 1024px) and (max-height: 659px) {
+  @media (min-width: 1024px) and (max-height: 745px) {
     .ieg-home .ieg-stories { display: none; }
   }
   /* PC 홈은 스크롤 막대를 두지 않는다(한 화면에 다 들어오므로). 넘칠 때만 막대가 생긴다. 클래스는 화면이 홈일 때 JS가 단다. */
@@ -532,7 +533,7 @@
 
   /* ── 제호 변신 장면(처음 들어올 때·제호를 누를 때) 동안 잠깐 씌우는 무대(playIegFinale). 끝나면 스스로 지워진다. ── */
   /* 홈 첫 진입 변신 장면 직전: 항목(패널)을 숨겨 빈 무대에서 시작한다 */
-  html.ieg-pre .ieg-panel, html.ieg-pre .ieg-nav { opacity: 0; }
+  html.ieg-pre .ieg-panel, html.ieg-pre .ieg-nav, html.ieg-pre .ieg-reel { opacity: 0; }
   .ieg-egg { position: fixed; inset: 0; z-index: 60; overflow: hidden; perspective-origin: 50% 50%; touch-action: none; }
   .ieg-egg-veil {
     position: absolute; inset: 0; opacity: 0; pointer-events: none;
@@ -556,11 +557,53 @@
     background: radial-gradient(ellipse 70% 70% at 50% 50%, #FFFFFF, rgba(255,255,255,0.7) 45%, rgba(255,255,255,0) 100%);
   }
 
+  /* ── 홈 광고 띠(사업 분야·설치 사례) ──
+     끊임없이 도는 움직임이라 일정한 속도(linear)로 천천히(약 55px/초), transform만 움직인다.
+     커서를 올리거나 카드에 포커스가 가면 멈춰서 읽고 누를 수 있다. 움직임 줄이기 설정이면 멈춘 채 옆으로 밀어 본다. */
+  .ieg-home-tile { --reel-h: 128px; --reel-gap: clamp(20px, 4vw, 40px); }
+  .ieg-reel-wrap { margin-top: var(--reel-gap); }
+  .ieg-reel {
+    overflow: hidden; border-radius: 14px;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+  }
+  .ieg-reel-track { display: flex; width: max-content; animation: iegReel 90s linear infinite; will-change: transform; }
+  .ieg-reel:hover .ieg-reel-track, .ieg-reel:focus-within .ieg-reel-track { animation-play-state: paused; }
+  @keyframes iegReel { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+  .ieg-reel-set { display: flex; gap: 12px; padding-right: 12px; }
+  .ieg-reel-card {
+    position: relative; flex: 0 0 auto; display: block; overflow: clip; border-radius: 14px;
+    width: calc(var(--reel-h) * 1.85); height: var(--reel-h); background: var(--parch); color: #FFFFFF;
+  }
+  .ieg-reel-card img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
+  .ieg-reel-card:hover img { transform: scale(1.06); }
+  .ieg-reel-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,0.74) 100%); }
+  .ieg-reel-card:focus-visible { outline: 2px solid var(--red); outline-offset: -2px; }
+  .ieg-reel-txt { position: absolute; left: 14px; right: 14px; bottom: 12px; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .ieg-reel-tag {
+    padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em;
+    background: rgba(255,255,255,0.92); color: var(--ink);
+  }
+  .ieg-reel-tag.is-case { background: var(--red); color: #FFFFFF; }
+  .ieg-reel-title { font-size: 15px; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em; word-break: keep-all; overflow-wrap: anywhere; }
+  @media (max-width: 640px) {
+    .ieg-home-tile { --reel-h: 112px; }
+    .ieg-reel-title { font-size: 14px; }
+  }
+  @media (min-width: 1024px) {
+    /* PC 홈은 한 화면에 딱 맞으므로 띠 높이(카드 + 위 간격)만큼 소식지 지면을 줄인다. 낮은 창일수록 띠도 낮아진다. */
+    .ieg-home-tile { --reel-h: clamp(88px, 12vh, 128px); --reel-gap: clamp(16px, 2vh, 24px); }
+    .ieg-reel-wrap { flex-shrink: 0; width: 100%; box-sizing: border-box; }
+  }
+
   /* 움직임을 줄이도록 설정한 사람에게는 모든 움직임을 끈다 */
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
     .ieg-sheet:hover { transform: none; }
+    /* 광고 띠는 멈춘 채 옆으로 밀어 본다(둘째 묶음은 숨김) */
+    .ieg-reel { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+    .ieg-reel-set[aria-hidden] { display: none; }
   }
 </style>
 </helmet>
@@ -639,6 +682,30 @@
             </sc-for>
           </div>
           <div class="ieg-more"><a class="ieg-pill" href="#/press">더보기</a></div>
+        </div>
+      </div>
+    </div>
+    <!-- 회사 광고 띠: 사업 분야·설치 사례 사진 카드가 가로로 끝없이 흐른다(회사소개서에서 가져옴). 누르면 회사 홈페이지.
+         같은 묶음을 두 번 이어 붙이고 띠를 정확히 반(한 묶음)만큼 옮겨 이음매 없이 돈다. 둘째 묶음은 화면 읽기·탭 이동에서 뺀다. -->
+    <div class="ieg-in ieg-reel-wrap">
+      <div class="ieg-reel" role="region" aria-label="아이지 사업 분야와 설치 사례">
+        <div class="ieg-reel-track">
+          <div class="ieg-reel-set">
+            <sc-for list="{{ reel }}" as="r" hint-placeholder-count="8">
+              <a class="ieg-reel-card" href="https://www.ieg.kr/" target="_blank" rel="noopener" title="{{ r.title }} — 아이지 홈페이지(새 창)">
+                <img src="{{ r.src }}" alt="" decoding="async">
+                <span class="ieg-reel-txt"><span class="{{ r.tagCls }}">{{ r.tag }}</span><span class="ieg-reel-title">{{ r.title }}</span></span>
+              </a>
+            </sc-for>
+          </div>
+          <div class="ieg-reel-set" aria-hidden="true">
+            <sc-for list="{{ reel }}" as="r" hint-placeholder-count="8">
+              <a class="ieg-reel-card" href="https://www.ieg.kr/" target="_blank" rel="noopener" tabindex="-1">
+                <img src="{{ r.src }}" alt="" decoding="async">
+                <span class="ieg-reel-txt"><span class="{{ r.tagCls }}">{{ r.tag }}</span><span class="ieg-reel-title">{{ r.title }}</span></span>
+              </a>
+            </sc-for>
+          </div>
         </div>
       </div>
     </div>
@@ -968,6 +1035,31 @@ ISSUES.forEach((g, gi) => g.pages.forEach((p, pi) => {
   FLAT.push({ src: p.src, text: p.text || [], issue: g.issue, gi: gi, pi: pi });
 }));
 
+
+// 홈 아래 광고 띠: 회사소개서(참고/IEG company profile files.zip)의 사업 분야(b)·국내외 설치 사례(c).
+// 사진은 uploads/reel/에 폭 640px로 줄여 둔다. 순서대로 흐르고 끝나면 처음으로 이어진다.
+const REEL = [
+  { k: 'b', src: 'uploads/reel/b1.jpg',  t: '피지컬 AI 교육 장비' },
+  { k: 'b', src: 'uploads/reel/b2.jpg',  t: '반도체 공정 교육 장비' },
+  { k: 'b', src: 'uploads/reel/b3.jpg',  t: '스마트팩토리 교육 장비' },
+  { k: 'b', src: 'uploads/reel/b4.jpg',  t: '로봇 교육 장비' },
+  { k: 'b', src: 'uploads/reel/b5.jpg',  t: '신재생기술 교육 장비' },
+  { k: 'b', src: 'uploads/reel/b6.jpg',  t: '전기·전자·자동제어 교육 장비' },
+  { k: 'b', src: 'uploads/reel/b7.jpg',  t: 'IEG LAB · OPEN LAB 기술 교육' },
+  { k: 'b', src: 'uploads/reel/b8.jpg',  t: '해외 기술 교육 사업 · ODA' },
+  { k: 'c', src: 'uploads/reel/c01.jpg', t: '전북대 피지컬 AI 자율제조 실증센터' },
+  { k: 'c', src: 'uploads/reel/c02.jpg', t: '반도체 8대 공정 교육 장비' },
+  { k: 'c', src: 'uploads/reel/c03.jpg', t: '반도체 교육센터 · 실습장비 구축' },
+  { k: 'c', src: 'uploads/reel/c04.jpg', t: '스마트팩토리 테스트베드 · 데모공장' },
+  { k: 'c', src: 'uploads/reel/c05.jpg', t: '자동화 생산공정 · 통합 운용 시스템' },
+  { k: 'c', src: 'uploads/reel/c06.jpg', t: '한국로봇산업진흥원 5G 로봇 실증센터' },
+  { k: 'c', src: 'uploads/reel/c07.jpg', t: '미래직업교육 로봇 실습실' },
+  { k: 'c', src: 'uploads/reel/c08.jpg', t: '자동제어 · 전기 · 전자 실습실' },
+  { k: 'c', src: 'uploads/reel/c09.jpg', t: 'MES · 디지털트윈 소프트웨어' },
+  { k: 'c', src: 'uploads/reel/c10.jpg', t: 'XR 콘텐츠 · 실습 시스템 구축' },
+  { k: 'c', src: 'uploads/reel/c11.jpg', t: '케냐 KAIST 기술교육 인프라 구축' },
+  { k: 'c', src: 'uploads/reel/c12.jpg', t: '대기업 해외법인 기술교육센터' }
+];
 
 // 홈 오른쪽 칸에 싣는 최근 사진 기사 수(최대). 화면 높이에 따라 CSS가 5~8건만 보이게 줄인다.
 // 더보기를 누르면 언론 보도 페이지로 넘어간다.
@@ -1966,6 +2058,11 @@ class Component extends DCLogic {
 
     return {
       isHome: s.view === 'home',
+      reel: REEL.map(r => ({
+        src: r.src, title: r.t,
+        tag: r.k === 'b' ? '사업 분야' : '설치 사례',
+        tagCls: r.k === 'b' ? 'ieg-reel-tag' : 'ieg-reel-tag is-case'
+      })),
       isNlPage: s.view === 'newsletter',
       isPressPage: s.view === 'press',
       linkNlClass: s.view === 'newsletter' ? 'ieg-link is-on' : 'ieg-link',

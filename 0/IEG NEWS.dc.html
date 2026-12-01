@@ -583,7 +583,6 @@
     <div class="ieg-panel ieg-page-panel">
       <div class="ieg-sec-head">
         <h2>언론 보도</h2>
-        <p class="ieg-note">같은 내용이 여러 매체에 보도된 경우, 가장 상위 언론사의 기사만 싣습니다.</p>
       </div>
       <div class="ieg-list">
         <sc-for list="{{ items }}" as="item" hint-placeholder-count="10">
@@ -648,10 +647,10 @@
 // 인지도 높은 매체 우선. 여기에 없는 매체는 그룹 맨 뒤로 간다.
 const RANK = [
   '매일경제','한국경제','전자신문','연합뉴스','머니투데이','이데일리','파이낸셜뉴스',
-  '아시아경제','아주경제','이투데이','매일일보','한스경제','뉴스핌','ZDNet Korea','딜사이트',
+  '노컷뉴스','아시아경제','아주경제','이투데이','매일일보','한스경제','뉴스핌','ZDNet Korea','딜사이트',
   '산업일보','산업종합저널','인더스트리뉴스','캐드앤그래픽스','헬로티','월간로봇기술','AVING',
-  '스타트업투데이','벤처타임즈','경기일보','경상일보','AI경기방송',
-  '폴리뉴스','파이낸스투데이','데일리경제','내외경제TV','공감신문','ABC뉴스','피앤피뉴스',
+  '스타트업투데이','벤처타임즈','경기일보','경상일보','전라일보','AI경기방송',
+  '폴리뉴스','파이낸스투데이','데일리경제','내외경제TV','공감신문','ABC뉴스','피앤피뉴스','하이뉴스','한국산업경제뉴스',
   'MIN뉴스','핀포인트뉴스','여기에뉴스','경기연합일보','수도권일보','SWTV','스타트업타임즈','청년개발자신문',
   '경기도','KOTRA',
   // 재게시본 — 같은 월 그룹에서 항상 원문 뒤에 오도록 맨 끝에 둔다.
@@ -661,6 +660,31 @@ const RANK = [
 // d: 발행일 'YYYY-MM-DD'. 일이 확인되지 않으면 'YYYY-MM', 월까지 모르면 'YYYY'로 적는다
 // (짧은 값은 내림차순에서 해당 기간 맨 뒤로 정렬된다).
 const ARTICLES = [
+  { m:'한스경제', d:'2026-11-27', t:'아이지(IEG), 베트남 교육장비 TUMIKI와 독점 대리점 계약', u:'https://www.hansbiz.co.kr/news/articleView.html?idxno=887946', img:'https://cdn.hansbiz.co.kr/news/thumbnail/202611/887946_914535_556_v150.jpg' },
+  { m:'피앤피뉴스', d:'2026-11-27', t:'아이지-베트남 TUMIKI, 독점 대리점 계약… 동남아 교육장비 시장 교두보 마련', u:'https://www.gosiweek.co.kr/article/1065575066456543', img:'https://www.gosiweek.co.kr/news/data/2026/11/27/p1065575066456543_663_thum.jpg' },
+  { m:'하이뉴스', d:'2026-11-27', t:'아이지, 베트남 교육장비 기업 TUMIKI와 독점 대리점 계약... 피지컬 AI 교육장비 공급', u:'https://www.hinews.co.kr/view.php?ud=2026112710472078759284fa285d_48', img:'https://cgeimage.commutil.kr/phpwas/restmb_allidxmake.php?pp=002&idx=999&simg=202611271048020521209284fa285d5916175194.jpg&nmt=48' },
+  { m:'산업일보', d:'2026-10-24', t:'아이지, 디지털 트윈 기반 스마트공장 교육으로 제조 AI 인재 양성', u:'https://kidd.co.kr/news/247856', img:'https://pimg3.daara.co.kr/kidd/photo/2026/10/23/1792724889_20.jpg' },
+  { m:'하이뉴스', d:'2026-10-22', t:'아이지, \'2026 산업AI EXPO\'서 피지컬 AI·스마트팩토리 기반 교육장비 공개', u:'https://www.hinews.co.kr/view.php?ud=2026102215215886179284fa285d_48', img:'https://cgeimage.commutil.kr/phpwas/restmb_allidxmake.php?pp=002&idx=999&simg=202610221522310864509284fa285d121254122.jpg&nmt=48' },
+  { m:'ABC뉴스', d:'2026-10-19', t:'아이지, ‘디지털 트윈 기반 자동화 실습’ 핵심 기술 특허 등록', u:'https://www.abcn.kr/news/articleView.html?idxno=93295', img:'https://cdn.abcn.kr/news/thumbnail/202610/93295_52360_5949_v150.jpg' },
+  { m:'피앤피뉴스', d:'2026-10-19', t:'아이지, 디지털 트윈 기반 자동화 실습 특허 등록…Physical AI 교육 확장', u:'https://gosiweek.com/article/1065588889160051', img:'https://gosiweek.com/news/data/2026/10/22/p1065588889160051_787_thum.png' },
+  { m:'전라일보', d:'2026-10-12', t:'폴리텍 신기술교육원-아이지, 피지컬AI 교육 협력···\'1억 4000만 원 장비·SW 기증\'', u:'https://www.jeollailbo.com/news/articleView.html?idxno=813325', img:'https://cdn.jeollailbo.com/news/thumbnail/202610/813325_200894_1729_v150.jpg' },
+  { m:'데일리경제', d:'2026-09-29', t:'㈜아이지, 산업기술 디지털 실습 교육 플랫폼 \'IEGLAB.COM\' 공식 오픈', u:'https://www.kdpress.co.kr/news/articleView.html?idxno=208950', img:'https://cdn.kdpress.co.kr/news/photo/202609/208950_134739_631.png' },
+  { m:'노컷뉴스', d:'2026-09-07', t:'전남테크노파크 \'전남광주 미래산업박람회\' 로봇융합관 운영', u:'https://www.nocutnews.co.kr/news/6574158', img:'https://file2.nocutnews.co.kr/newsroom/image/2026/09/07/202609071524490960_0.jpg' },
+  { m:'피앤피뉴스', d:'2026-07-23', t:'㈜아이지, 온라인-오프라인 통합 플랫폼 구축으로 기술교육 플랫폼 기업 도약', u:'https://gosiweek.com/article/1065585674324659', img:'https://gosiweek.com/news/data/2026/07/23/p1065585674324659_199_thum.jpg' },
+  { m:'산업종합저널', d:'2026-03-27', t:'[움짤뉴스] 이제는 라벨링도 ‘DX·자동화 시대’', u:'https://industryjournal.co.kr/news/245449', img:'https://pimg3.daara.co.kr/kidd/photo/2026/03/27/1774599832_69.gif' },
+  { m:'한국산업경제뉴스', d:'2024-12-26', t:'아이지, 50억 벤처투자 유치하며 글로벌 Tech-edu 시장 도약 예고', u:'https://kienews.com/news/newsview.php?dt=m&ncode=1065576646979040', img:'https://kienews.com/news/data/20241226/p1065576646979040_874_thum.png' },
+  { m:'ZDNet Korea', d:'2024-12-23', t:'아이지, IBK·코오롱서 50억원 벤처투자 유치', u:'https://zdnet.co.kr/view/?no=20241223105232', img:'https://image.zdnet.co.kr/2024/12/23/b0aebc47c03d795deb74c6979d3217db.png' },
+  { m:'AVING', d:'2024-12-02', t:'아이지, 2024 산업기술 R&D 종합대전서 스마트 라벨링 시스템 ‘DX Labeler’ 알려... “제조산업의 미래 제시”', u:'https://kr.aving.net/news/articleView.html?idxno=1795943', img:'https://cdn.kr.aving.net/news/photo/202412/1795943_739403_1236.jpg' },
+  { m:'월간로봇기술', d:'2024-07-25', t:'아이지, 롤 투 롤 생산 라인 패러다임 바꿀 \'롤 스태커\' 공급 본격화', u:'https://robotzine.co.kr/entry/270879' },
+  { m:'월간로봇기술', d:'2024-02-14', t:'아이지, 산업디자인전문회사 선정 “첨단 제조기술에 디자인 역량 더해”', u:'https://robotzine.co.kr/entry/269000' },
+  { m:'월간로봇기술', d:'2024-02-14', t:'(주)아이지, 자체 개발 AMR ‘아이모바’ KC 인증 획득', u:'https://robotzine.co.kr/entry/268999' },
+  { m:'매일경제', d:'2024-01-22', t:'㈜아이지, ESG 공급망 컨설팅 지원 프로젝트 S등급 획득', u:'https://www.mk.co.kr/news/business/10926280', img:'https://pimg.mk.co.kr/news/cms/202401/22/news-p.v1.20240122.327362cda0f64d10b406317b07b3cc8d.jpg' },
+  { m:'월간로봇기술', d:'2023-10-30', t:'[Field Report] 아이지 공영걸 부사장 "AMR, 선진국 메이커 수준 성능 구현하면서 가격 낮춰"', u:'https://robotzine.co.kr/entry/267671' },
+  { m:'매일경제', d:'2023-10-20', t:'(주)아이지, 2023 로보월드 참가…미래 비전 제시하는 로봇 라인업 공개', u:'https://www.mk.co.kr/news/business/10854603', img:'https://pimg.mk.co.kr/news/cms/202310/20/news-p.v1.20231020.8acfd0ab84b344819837b572e619eb27.jpg' },
+  { m:'월간로봇기술', d:'2023-10-12', t:'[2023 로보월드] 아이지, 서비스로봇 페퍼와 물류로봇 IMOBA 시리즈로 이목 집중', u:'https://robotzine.co.kr/entry/267417' },
+  { m:'매일경제', d:'2023-09-13', t:'(주)아이지, ‘2023 수요 기반 맞춤형 서비스 로봇 지원 과제’에 선정', u:'https://www.mk.co.kr/news/business/10828620', img:'https://pimg.mk.co.kr/news/cms/202309/13/news-p.v1.20230913.ddd2045ee6154a1cba07c38b820a98b3.jpg' },
+  { m:'월간로봇기술', d:'2023-07-19', t:'[Press Vision] (주)아이지, 디지털트윈 기반 로봇 머신텐딩 사업 본격화', u:'https://robotzine.co.kr/entry/266328' },
+  { m:'전자신문', d:'2019-11-25', t:'성남하이테크밸리, 제조혁신과 인더스트리얼 4,0 위원회(준)/스마트 공장 추진단 출범', u:'https://www.etnews.com/20191125000084', img:'https://img.etnews.com/news/article/2019/11/25/article_25114740981745.png' },
   { m:'데일리경제', d:'2026-10-22', t:'㈜아이지, 2026 산업AI EXPO서 피지컬 AI·스마트팩토리 기반 첨단 교육 솔루션 공개', u:'https://www.kdpress.co.kr/news/articleView.html?idxno=209449', img:'https://cdn.kdpress.co.kr/news/photo/202610/209449_135246_2111.png' },
   { m:'공감신문', d:'2026-10-22', t:'아이지, ‘2026 산업AI EXPO’ 참가…피지컬 AI·스마트팩토리 교육 솔루션 공개', u:'https://www.gokorea.kr/news/articleView.html?idxno=882366', img:'https://cdn.gokorea.kr/news/thumbnail/202610/882366_159835_2737_v150.jpg' },
   { m:'공감신문', d:'2026-09-30', t:'㈜아이지, 산업기술 가상 실습 플랫폼 ‘IEG LAB’ 공식 오픈', u:'https://www.gokorea.kr/news/articleView.html?idxno=879978', img:'https://cdn.gokorea.kr/news/thumbnail/202609/879978_157316_532_v150.jpg' },
@@ -729,7 +753,7 @@ const ARTICLES = [
   { m:'전자신문', d:'2021-09-24', t:'아이지, 기술력 확보와 우수 혁신기업 선정 통해 메타버스 기업으로 도약', u:'https://www.etnews.com/20210924000137', img:'https://img.etnews.com/news/article/2021/09/24/article_24154119505342.jpg' },
 
   { m:'헬로티', d:'2020-03-03', t:'아이지, “조직 혁신 DNA 도출 및 내재화 정기 교육 실시”', u:'https://www.hellot.net/news/article.html?no=50819', img:'https://www.hellot.net/data/photos/image/thumbnail_1583218218.jpg' },
-  { m:'월간로봇기술', d:'2020', t:'(주)아이지, 첨단기술 융합된 방역로봇 개발', u:'https://robotzine.co.kr/entry/252960' },
+  { m:'월간로봇기술', d:'2020-09-23', t:'(주)아이지, 첨단기술 융합된 방역로봇 개발', u:'https://robotzine.co.kr/entry/252960' },
 
   { m:'매일경제', d:'2019-03-06', t:'교육훈련 장비업체 아이지 “스마트공장 교육훈련 장비, 우리가 으뜸”', u:'https://www.mk.co.kr/news/business/8714501', img:'https://pimg.mk.co.kr/meet/neds/2019/03/image_readtop_2019_133570_15518127013657232.jpg' },
 
@@ -738,7 +762,7 @@ const ARTICLES = [
   { m:'매일경제', d:'2018-09-17', t:'스마트공장 실습실 구축, 삼성 등 대기업도 러브콜', u:'https://www.mk.co.kr/news/business/8480010' },
 
   { m:'월간로봇기술', d:'2017-04-26', t:'교육장비 분야의 新시장 여는 (주)아이지', u:'https://robotzine.co.kr/entry/215716' },
-  { m:'KOTRA', d:'2017', t:'교육훈련 장비 분야 일류기업, 아이지', u:'https://www.k-neiss.org/kotra/success-case/187' },
+  { m:'KOTRA', d:'2017-06-07', t:'교육훈련 장비 분야 일류기업, 아이지', u:'https://www.k-neiss.org/kotra/success-case/187' },
 
   { m:'여기에뉴스', d:'2014-02-03', t:'인력양성의 첨병으로 나선 (주)아이지 “로봇기술 배우러 오셨어요?”', u:'https://yeogienews.com/entry/46364', img:'https://file.yeogie.com/img.news/20142/UAZ2I70I1L.png' }
 ];

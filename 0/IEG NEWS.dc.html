@@ -197,7 +197,7 @@
   .ieg-stack > .is-front { z-index: 4; }
   .ieg-stack > .is-back { z-index: 3; transform: translate(var(--peek), var(--peek)); filter: brightness(0.96); cursor: pointer; }
   .ieg-stack > .is-back2 { z-index: 2; transform: translate(calc(2 * var(--peek)), calc(2 * var(--peek))); filter: brightness(0.92); pointer-events: none; }
-  .ieg-stack > .is-far { z-index: 1; transform: translate(calc(2 * var(--peek)), calc(2 * var(--peek))); opacity: 0; pointer-events: none; }
+  .ieg-stack > .is-far { z-index: 1; transform: translate(var(--peek), var(--peek)); opacity: 0; pointer-events: none; }
   /* 뒷장은 커서를 올려도 들리지 않고 조금 더 비어져 나온다(눌러서 넘길 수 있다는 표시) */
   .ieg-stack > .is-back:hover { transform: translate(calc(var(--peek) + 4px), calc(var(--peek) + 4px)); }
   .ieg-stack > .is-back::after, .ieg-stack > .is-back2::after { display: none; }
@@ -1700,10 +1700,10 @@ class Component extends DCLogic {
         const base = issue(g, gi);
         return {
           ...base,
-          stackClass: 'ieg-stack is-n' + Math.min(n, 3),
+          stackClass: 'ieg-stack is-n' + Math.min(n, 2),   // 장수와 상관없이 두 장 이상이면 두 겹
           stack: base.previews.map((p, pi) => {
             const pos = (pi - cur + n) % n;
-            const where = pos === 0 ? 'is-front' : pos === 1 ? 'is-back' : pos === 2 ? 'is-back2' : 'is-far';
+            const where = pos === 0 ? 'is-front' : pos === 1 ? 'is-back' : 'is-far';
             return {
               ...p,
               cls: 'ieg-sheet ' + where + (pi === s.nlOut ? ' is-out' : '') + (pi === s.nlIn ? ' is-in' : ''),

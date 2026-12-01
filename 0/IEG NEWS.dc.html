@@ -463,6 +463,58 @@
   .ieg-zoom-text p { margin: 0 0 12px; font-size: 17px; line-height: 1.7; word-break: keep-all; }
   .ieg-zoom-text p:last-child { margin-bottom: 0; }
 
+  /* ── 숨긴 회사 소개 글: 머리 막대에서 소식지 2·언론 보도 2를 세 번(12번) 누르면 비밀번호 창 → 맞으면 글(0.txt) ── */
+  .ieg-secret {
+    position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+    padding: clamp(12px, 3vw, 40px); background: rgba(0,0,0,0.86); animation: iegFade .25s ease-out;
+    -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  }
+  .ieg-secret .ieg-circle { position: absolute; top: clamp(12px, 2.5vw, 28px); right: clamp(12px, 2.5vw, 28px); background: rgba(210,210,215,0.24); color: #FFFFFF; }
+  .ieg-secret .ieg-circle:hover { background: rgba(210,210,215,0.5); }
+  .ieg-pw {
+    width: min(360px, 88vw); background: #FFFFFF; color: var(--ink); border-radius: 18px;
+    padding: 32px 28px 28px; text-align: center; animation: iegZoom .35s var(--ease) both;
+  }
+  .ieg-pw h2 { margin: 0 0 18px; font-family: var(--font-display); font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+  .ieg-pw input {
+    width: 100%; box-sizing: border-box; height: 48px; padding: 0 16px; border: 1px solid rgba(0,0,0,0.16); border-radius: 12px;
+    font: inherit; font-size: 17px; text-align: center; outline: none; -webkit-user-select: text; user-select: text;
+  }
+  .ieg-pw input:focus { border-color: var(--ink); }
+  .ieg-pw button {
+    margin-top: 12px; width: 100%; height: 48px; border: 0; border-radius: 12px; cursor: pointer;
+    background: var(--ink); color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 600;
+  }
+  .ieg-pw button:hover { background: var(--red); }
+  .ieg-pw .ieg-pw-err { margin: 12px 0 0; font-size: 14px; color: var(--red); }
+  .ieg-doc {
+    width: min(860px, 94vw); height: min(90vh, 100%); overflow-y: auto; overscroll-behavior: contain;
+    background: #FFFFFF; color: var(--ink); border-radius: 18px; padding: clamp(24px, 4.5vw, 64px);
+    animation: iegZoom .35s var(--ease) both; -webkit-user-select: text; user-select: text;
+  }
+  .ieg-doc h1, .ieg-doc h2, .ieg-doc h3, .ieg-doc h4 { font-family: var(--font-display); word-break: keep-all; letter-spacing: -0.03em; line-height: 1.3; }
+  .ieg-doc h1 { margin: 0 0 24px; font-size: clamp(24px, 3vw, 32px); font-weight: 700; }
+  .ieg-doc h2 { margin: 56px 0 20px; padding-top: 28px; border-top: 2px solid var(--ink); font-size: clamp(20px, 2.4vw, 25px); font-weight: 700; }
+  .ieg-doc h2.is-lang { margin-top: 80px; border-top-color: var(--red); color: var(--red); }
+  .ieg-doc h3 { margin: 40px 0 12px; font-size: 19px; font-weight: 700; }
+  .ieg-doc h4 { margin: 24px 0 6px; font-size: 17px; font-weight: 700; }
+  .ieg-doc p { margin: 0 0 12px; font-size: 16px; line-height: 1.75; word-break: keep-all; overflow-wrap: anywhere; }
+  .ieg-doc p.is-meta { margin-bottom: 4px; font-size: 14px; color: var(--muted); }
+  .ieg-doc p.is-meta b { color: var(--ink); font-weight: 600; }
+  .ieg-doc p.is-q { margin: 20px 0 4px; font-weight: 700; }
+  .ieg-doc p.is-a { padding-left: 14px; border-left: 3px solid var(--amber); }
+  .ieg-doc p.is-kw { margin: 0; padding: 6px 0; font-size: 14px; line-height: 1.5; border-bottom: 1px solid var(--hair); display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .ieg-doc p.is-kw span + span { color: var(--muted); }
+  .ieg-doc a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .ieg-doc a:hover { color: var(--red); }
+  .ieg-doc .ieg-toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; padding: 0; list-style: none; }
+  .ieg-doc .ieg-toc button {
+    border: 0; border-radius: 980px; padding: 7px 14px; cursor: pointer; background: var(--parch); color: var(--ink);
+    font: inherit; font-size: 13px; text-align: left;
+  }
+  .ieg-doc .ieg-toc button:hover { background: var(--ink); color: #FFFFFF; }
+  .ieg-doc .ieg-doc-wait { margin: 40px 0; text-align: center; color: var(--muted); }
+
   /* ── 제호 변신 장면(처음 들어올 때·제호를 누를 때) 동안 잠깐 씌우는 무대(playIegFinale). 끝나면 스스로 지워진다. ── */
   /* 홈 첫 진입 변신 장면 직전: 항목(패널)을 숨겨 빈 무대에서 시작한다 */
   html.ieg-pre .ieg-panel, html.ieg-pre .ieg-nav { opacity: 0; }
@@ -662,6 +714,10 @@
     <div class="ieg-modal-label">{{ pageLabel }}</div>
     <button class="ieg-circle is-close" onClick="{{ closeModal }}" aria-label="닫기">×</button>
   </div>
+</sc-if>
+<!-- 숨긴 회사 소개 글(비밀번호 창·글 보기). 입력칸 이벤트가 필요해 통째로 스크립트에서 그린다. -->
+<sc-if value="{{ secretOpen }}" hint-placeholder-val="{{ false }}">
+  {{ secretView }}
 </sc-if>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;showNewsletterCaptions&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;}}">
@@ -1600,10 +1656,44 @@ function playIegFinale(opt) {
   raf = requestAnimationFrame(frame);
 }
 
+// ── 숨긴 회사 소개 글 ──
+// 머리 막대의 소식지(n)·언론 보도(p)를 이 순서로 누르면(누름 사이 4초 안) 비밀번호 창이 뜬다.
+const SECRET_SEQ = 'nnppnnppnnpp';
+const SECRET_PW = '0';
+const SECRET_SRC = '0.txt';   // 0/0.txt (배포 시 사이트 루트로 복사)
+// 텍스트 파일을 줄 단위로 읽어 글 블록으로 정리한다.
+//  ━━━ 줄 사이 한 줄 → 큰 제목(h2, 맨 처음 것은 h1) / ===== 줄 사이 → 언어 구분 제목
+//  [P01] 등 → 소제목(h3) / '01. …' → 작은 제목(h4) / 'SEO 제목: …' 같은 짧은 머리말 → 회색 메타 줄
+//  Q. / A. → 질문·답 / 'A | B' 짧은 줄 → 키워드 두 칸 / http… → 링크 / 나머지 → 문단
+function parseSecret(raw) {
+  const lines = raw.replace(/^﻿/, '').replace(/\r/g, '').split('\n');
+  const out = [];
+  let inRule = false, inEq = false, first = true;
+  for (const line0 of lines) {
+    const line = line0.trim();
+    if (!line) continue;
+    if (/^━{5,}$/.test(line)) { inRule = !inRule; continue; }
+    if (/^={5,}$/.test(line)) { inEq = !inEq; continue; }
+    if (inEq) { out.push({ t: 'h2', x: line, lang: true }); continue; }
+    if (inRule) { out.push({ t: first ? 'h1' : 'h2', x: line }); first = false; continue; }
+    let m;
+    if (/^\[[A-Z]+-?\d+\]/.test(line)) out.push({ t: 'h3', x: line });
+    else if (/^\d{2}\.\s/.test(line) && line.length < 80) out.push({ t: 'h4', x: line });
+    else if (/^Q\.\s/.test(line)) out.push({ t: 'q', x: line });
+    else if (/^A\.\s/.test(line)) out.push({ t: 'a', x: line });
+    else if (/^https?:\/\/\S+$/.test(line)) out.push({ t: 'url', x: line });
+    else if (line.length < 90 && (m = line.match(/^(.+?)\s\|\s(.+)$/))) out.push({ t: 'kw', x: m[1], y: m[2] });
+    else if ((m = line.match(/^([^:.?!]{1,24}):\s(.+)$/))) out.push({ t: m[2].length < 160 ? 'meta' : 'lead', x: m[1], y: m[2] });
+    else out.push({ t: 'p', x: line });
+  }
+  return out;
+}
+
 class Component extends DCLogic {
   state = {
     ...parseHash(),     // view: 'home' | 'newsletter' | 'press', page: 언론 보도 쪽 번호
     modalIndex: null, modalText: false, showTop: false,   // modalText: 확대 보기를 글로 보는 중
+    secret: null, secretErr: false, secretDoc: null,     // secret: null | 'ask'(비밀번호 창) | 'open'(글 보기)
     brokenImg: {}   // 불러오지 못한 썸네일 주소. 그 기사는 썸네일 칸 없이 글만 보인다.
   };
 
@@ -1631,6 +1721,10 @@ class Component extends DCLogic {
     // PC 홈은 한 화면에 딱 맞으므로 스크롤 막대 자리를 두지 않는다(CSS html.ieg-onepage)
     document.documentElement.classList.toggle('ieg-onepage', this.state.view === 'home');
     this._onKey = (e) => {
+      if (this.state.secret) {
+        if (e.key === 'Escape') this.closeSecret();
+        return;
+      }
       if (this.state.modalIndex !== null) {
         if (e.key === 'Escape') this.closeModal();
         if (e.key === 'ArrowRight') this.step(1);
@@ -1665,6 +1759,22 @@ class Component extends DCLogic {
       this.setState(s => ({ modalText: !s.modalText }));
     };
     window.addEventListener('click', this._onDbl, true);
+    // 머리 막대 소식지·언론 보도 누름 순서를 모아 SECRET_SEQ와 같으면 비밀번호 창을 연다
+    this._seq = ''; this._seqT = 0;
+    this._onSeq = (e) => {
+      const a = e.target.closest && e.target.closest('.ieg-links a');
+      if (!a) return;
+      const k = (a.getAttribute('href') || '').indexOf('press') >= 0 ? 'p' : 'n';
+      const now = Date.now();
+      if (now - this._seqT > 4000) this._seq = '';
+      this._seqT = now;
+      this._seq = (this._seq + k).slice(-SECRET_SEQ.length);
+      if (this._seq === SECRET_SEQ) {
+        this._seq = '';
+        this.setState({ secret: 'ask', secretErr: false });
+      }
+    };
+    window.addEventListener('click', this._onSeq, true);
     this.scanThumbs();
     window.addEventListener('keydown', this._onKey);
     window.addEventListener('scroll', this._onScroll, { passive: true });
@@ -1706,6 +1816,7 @@ class Component extends DCLogic {
     window.removeEventListener('error', this._onImg, true);
     window.removeEventListener('load', this._onImg, true);
     window.removeEventListener('click', this._onDbl, true);
+    window.removeEventListener('click', this._onSeq, true);
     if (this._sraf) cancelAnimationFrame(this._sraf);
     if (this._fx) this._fx.stop();
     clearTimeout(this._introT); clearTimeout(this._preT);
@@ -1715,6 +1826,74 @@ class Component extends DCLogic {
 
   closeModal() {
     this.setState({ modalIndex: null, modalText: false });
+  }
+
+  closeSecret() {
+    this.setState({ secret: null, secretErr: false });
+  }
+
+  // 비밀번호가 맞으면 글 파일을 불러와 정리해 보여 준다(한 번 불러오면 다시 받지 않는다)
+  trySecret(pw) {
+    if (pw !== SECRET_PW) { this.setState({ secretErr: true }); return false; }
+    this.setState({ secret: 'open', secretErr: false });
+    if (!this.state.secretDoc) {
+      fetch(SECRET_SRC, { cache: 'no-cache' })
+        .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+        .then(t => this.setState({ secretDoc: parseSecret(t) }))
+        .catch(() => this.setState({ secretDoc: [{ t: 'p', x: '글을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.' }] }));
+    }
+    return true;
+  }
+
+  renderSecret() {
+    const s = this.state;
+    if (!s.secret) return null;
+    const h = React.createElement;
+    const close = h('button', { className: 'ieg-circle', 'aria-label': '닫기', onClick: () => this.closeSecret() }, '×');
+    const stop = (e) => e.stopPropagation();
+    if (s.secret === 'ask') {
+      return h('div', { className: 'ieg-secret', onClick: () => this.closeSecret() },
+        h('form', {
+          className: 'ieg-pw', onClick: stop,
+          onSubmit: (e) => {
+            e.preventDefault();
+            const inp = e.currentTarget.elements.pw;
+            if (!this.trySecret(inp.value)) { inp.value = ''; inp.focus(); }
+          }
+        },
+          h('h2', null, '비밀번호'),
+          h('input', { name: 'pw', type: 'password', autoFocus: true, autoComplete: 'off', 'aria-label': '비밀번호' }),
+          h('button', { type: 'submit' }, '열기'),
+          s.secretErr ? h('p', { className: 'ieg-pw-err' }, '비밀번호가 맞지 않습니다.') : null
+        ),
+        close);
+    }
+    const doc = s.secretDoc;
+    let n = 0;
+    const blocks = doc ? doc.map((b, i) => {
+      if (b.t === 'h1') return h('h1', { key: i }, b.x);
+      if (b.t === 'h2') return h('h2', { key: i, id: 'ieg-sec-' + (n++), className: b.lang ? 'is-lang' : undefined }, b.x);
+      if (b.t === 'h3') return h('h3', { key: i }, b.x);
+      if (b.t === 'h4') return h('h4', { key: i }, b.x);
+      if (b.t === 'q') return h('p', { key: i, className: 'is-q' }, b.x);
+      if (b.t === 'a') return h('p', { key: i, className: 'is-a' }, b.x);
+      if (b.t === 'url') return h('p', { key: i }, h('a', { href: b.x, target: '_blank', rel: 'noopener' }, b.x));
+      if (b.t === 'kw') return h('p', { key: i, className: 'is-kw' }, h('span', null, b.x), h('span', null, b.y));
+      if (b.t === 'meta') return h('p', { key: i, className: 'is-meta' }, h('b', null, b.x + ': '), b.y);
+      if (b.t === 'lead') return h('p', { key: i }, h('b', null, b.x + ': '), b.y);
+      return h('p', { key: i }, b.x);
+    }) : [h('p', { key: 'w', className: 'ieg-doc-wait' }, '불러오는 중…')];
+    // 맨 위에 차례(큰 제목들). 누르면 그 제목으로 내려간다.
+    const heads = doc ? doc.filter(b => b.t === 'h2') : [];
+    const toc = heads.length ? h('ul', { className: 'ieg-toc' }, heads.map((b, i) => h('li', { key: i },
+      h('button', { type: 'button', onClick: () => {
+        const el = document.getElementById('ieg-sec-' + i);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } }, b.x.split('|')[0].trim())))) : null;
+    const first = blocks.length && doc && doc[0].t === 'h1' ? blocks[0] : null;
+    return h('div', { className: 'ieg-secret', onClick: () => this.closeSecret() },
+      h('div', { className: 'ieg-doc', onClick: stop }, first, toc, first ? blocks.slice(1) : blocks),
+      close);
   }
 
   step(dir) {
@@ -1822,7 +2001,9 @@ class Component extends DCLogic {
       prevPage: (e) => { e.stopPropagation(); this.step(-1); },
       nextPage: (e) => { e.stopPropagation(); this.step(1); },
       // 확대 보기에서 넘긴 면을 닫은 뒤에도 그대로 보여준다.
-      closeModal: () => this.closeModal()
+      closeModal: () => this.closeModal(),
+      secretOpen: !!this.state.secret,
+      secretView: this.renderSecret()
     };
   }
 }

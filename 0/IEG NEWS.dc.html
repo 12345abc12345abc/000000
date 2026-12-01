@@ -517,7 +517,7 @@
 
   /* ── 제호 변신 장면(처음 들어올 때·제호를 누를 때) 동안 잠깐 씌우는 무대(playIegFinale). 끝나면 스스로 지워진다. ── */
   /* 홈 첫 진입 변신 장면 직전: 항목(패널)을 숨겨 빈 무대에서 시작한다 */
-  html.ieg-pre .ieg-panel, html.ieg-pre .ieg-nav, html.ieg-pre .ieg-reel-sec { opacity: 0; }
+  html.ieg-pre .ieg-panel, html.ieg-pre .ieg-nav { opacity: 0; }
   .ieg-egg { position: fixed; inset: 0; z-index: 60; overflow: hidden; perspective-origin: 50% 50%; touch-action: none; }
   .ieg-egg-veil {
     position: absolute; inset: 0; opacity: 0; pointer-events: none;
@@ -541,72 +541,55 @@
     background: radial-gradient(ellipse 70% 70% at 50% 50%, #FFFFFF, rgba(255,255,255,0.7) 45%, rgba(255,255,255,0) 100%);
   }
 
-  /* ── 홈 맨 위 광고 띠(사업 분야·설치 사례) ──
-     화면 폭 가득 큰 사진 카드가 일정한 속도(linear, 약 70px/초)로 왼쪽으로 흐른다. transform만 움직인다.
-     마우스를 올려도 멈추지 않는다(사용자 요청). 키보드로 카드에 왔을 때만 멈춘다. 멈춤 버튼은 두지 않는다.
-     움직임 줄이기 설정이면 멈춘 채 옆으로 밀어 본다. 그림자는 쓰지 않는다(사진 그림자는 소식지 지면만). */
-  .ieg-reel-sec { --reel-h: clamp(220px, 26vw, 360px); padding: clamp(28px, 4.5vw, 64px) 0 clamp(8px, 1.5vw, 16px); }
-  .ieg-reel-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: clamp(18px, 2.4vw, 32px); }
-  .ieg-reel-eyebrow { margin: 0 0 10px; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--red); }
-  .ieg-reel-h {
-    margin: 0; font-family: var(--font-display); font-size: clamp(28px, 4.2vw, 52px); font-weight: 800;
-    line-height: 1.12; letter-spacing: -0.045em; color: var(--ink); word-break: keep-all;
+  /* ── 홈 맨 위 두 패널: 왼쪽 사업 분야 · 오른쪽 그 분야의 설치 사례 ──
+     한 장씩 옆으로 밀려 넘어간다(새 장이 오른쪽에서 들어오고 앞 장은 왼쪽으로 나감, transform만). 마우스를 올려도 멈추지 않는다.
+     그림자는 쓰지 않는다(사진 그림자는 소식지 지면만). */
+  .ieg-biz-tile { padding: clamp(20px, 3vw, 24px) 0 0; }
+  .ieg-biz-tile + .ieg-home-tile { padding-top: clamp(20px, 4vw, 40px); }
+  @media (min-width: 1024px) { .ieg-biz-tile + .ieg-home-tile { padding-top: clamp(20px, 2.2vw, 32px); } }
+  .ieg-biz { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 4vw, 40px); }
+  @media (min-width: 1024px) { .ieg-biz { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 2.2vw, 32px); } }
+  .ieg-biz-panel .ieg-sec-head { margin-bottom: 16px; }
+  /* 두 링크 버튼은 같은 크기·같은 글자 크기(사용자 요청) */
+  .ieg-biz-links { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .ieg-biz-link {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px; width: 128px; height: 32px; padding: 0; border-radius: 999px; box-sizing: border-box;
+    border: 1px solid rgba(0,0,0,0.14); font-size: 13px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); white-space: nowrap;
+    transition: color .2s var(--ease), border-color .2s var(--ease);
   }
-  .ieg-br { display: none; }
-  .ieg-reel-ctl { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-  .ieg-reel-more:active { transform: scale(0.95); }
-  .ieg-reel-more {
-    display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 20px; border-radius: 999px;
-    background: var(--ink); color: #FFFFFF; font-size: 15px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap;
-    transition: background .2s var(--ease), transform .12s var(--ease);
-  }
-  .ieg-reel-more svg { width: 12px; height: 12px; }
-  .ieg-reel-more:hover { background: var(--red); }
-  /* 띠는 아래 패널과 같은 좌우 선(본문 폭)에서 딱 잘린다(사용자 요청). 넘어가는 카드는 그 선에서 깔끔하게 잘려 보인다. */
-  .ieg-reel { overflow: hidden; border-radius: clamp(16px, 1.6vw, 24px); }
-  .ieg-reel-track { display: flex; width: max-content; animation: iegReel 170s linear infinite; will-change: transform; }
-  /* 키보드로 카드에 왔을 때만 멈춘다(:focus-visible). 마우스로 눌러 생긴 포커스로 멈추면 새 창에서 돌아왔을 때 띠가 멈춘 채로 남는다. */
-  .ieg-reel:has(.ieg-reel-card:focus-visible) .ieg-reel-track { animation-play-state: paused; }
-  @keyframes iegReel { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
-  .ieg-reel-set { display: flex; gap: clamp(12px, 1.2vw, 18px); padding-right: clamp(12px, 1.2vw, 18px); }
-  .ieg-reel-card {
-    position: relative; flex: 0 0 auto; display: block; overflow: clip; border-radius: clamp(16px, 1.6vw, 24px);
-    width: calc(var(--reel-h) * 1.42); height: var(--reel-h); background: #1d1d1f; color: #FFFFFF;
-  }
-  .ieg-reel-card img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
-  .ieg-reel-card:hover img { transform: scale(1.05); }
-  /* 글이 놓이는 아래쪽만 어둡게 */
-  .ieg-reel-card::after {
-    content: ''; position: absolute; inset: 0;
-    background: linear-gradient(180deg, rgba(0,0,0,0) 38%, rgba(0,0,0,0.38) 62%, rgba(0,0,0,0.82) 100%);
-  }
-  .ieg-reel-card:focus-visible { outline: 3px solid var(--red); outline-offset: -3px; }
-  .ieg-reel-txt {
-    position: absolute; left: clamp(18px, 2vw, 28px); right: clamp(18px, 2vw, 28px); bottom: clamp(16px, 1.8vw, 26px); z-index: 1;
-    display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
-  }
-  /* 구분(사업 분야·설치 사례)은 강조하지 않는다(사용자 요청): 작은 옅은 글자, 둘 다 같은 모양 */
-  .ieg-reel-tag { margin-bottom: -2px; font-size: 12px; font-weight: 500; line-height: 1.3; letter-spacing: 0; color: rgba(255,255,255,0.66); }
-  .ieg-reel-title {
-    font-family: var(--font-display); font-size: clamp(19px, 1.9vw, 26px); font-weight: 700; line-height: 1.25; letter-spacing: -0.035em;
-    word-break: keep-all; overflow-wrap: anywhere;
-  }
-  .ieg-reel-desc { font-size: clamp(13px, 1.05vw, 15px); line-height: 1.45; color: rgba(255,255,255,0.82); word-break: keep-all; }
-  @media (max-width: 640px) {
-    .ieg-reel-head { align-items: flex-start; flex-direction: column; gap: 14px; }
-    .ieg-reel-ctl { flex-wrap: wrap; }
-    .ieg-br { display: inline; }
-    .ieg-reel-more { height: 40px; padding: 0 16px; font-size: 14px; }
-  }
+  .ieg-biz-link svg { width: 11px; height: 11px; }
+  .ieg-biz-link:hover { color: var(--red); border-color: var(--red); }
+  .ieg-biz-now { color: var(--red); font-weight: 600; }
+  .ieg-slides { position: relative; overflow: hidden; border-radius: 14px; aspect-ratio: 16 / 9; background: #1d1d1f; }
+  .ieg-slide { position: absolute; inset: 0; display: block; color: #FFFFFF; }
+  /* 샥 넘어가게: 짧고(0.55초) 시작·끝이 또렷한 곡선 */
+  .ieg-slide.is-in  { animation: iegSlideIn .55s cubic-bezier(.77, 0, .18, 1) both; }
+  .ieg-slide.is-out { animation: iegSlideOut .55s cubic-bezier(.77, 0, .18, 1) both; pointer-events: none; }
+  @keyframes iegSlideIn  { from { transform: translate3d(100%, 0, 0); } to { transform: none; } }
+  @keyframes iegSlideOut { from { transform: none; } to { transform: translate3d(-100%, 0, 0); } }
+  .ieg-slide img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
+  .ieg-slide:hover img { transform: scale(1.04); }
+  .ieg-slide::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 42%, rgba(0,0,0,0.36) 64%, rgba(0,0,0,0.8) 100%); }
+  .ieg-slide:focus-visible { outline: 3px solid var(--red); outline-offset: -3px; }
+  .ieg-slide-txt { position: absolute; left: clamp(18px, 2vw, 28px); right: clamp(18px, 2vw, 28px); bottom: clamp(16px, 1.8vw, 24px); z-index: 1; display: flex; flex-direction: column; gap: 6px; }
+  .ieg-slide-title { font-family: var(--font-display); font-size: clamp(20px, 2vw, 28px); font-weight: 700; line-height: 1.25; letter-spacing: -0.035em; word-break: keep-all; }
+  .ieg-slide-desc { font-size: clamp(13px, 1.1vw, 15px); line-height: 1.45; color: rgba(255,255,255,0.84); word-break: keep-all; }
+  /* 아래 점: 지금 몇 번째인지. 왼쪽 점은 누르면 그 분야로 간다. */
+  .ieg-dots { display: flex; justify-content: center; gap: 4px; margin-top: 14px; }
+  .ieg-dot { width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  .ieg-dot::before { content: ''; width: 7px; height: 7px; border-radius: 999px; background: rgba(0,0,0,0.18); transition: width .3s var(--ease), background .3s var(--ease); }
+  .ieg-dot.is-on::before { width: 22px; background: var(--ink); }
+  .ieg-dot:hover::before { background: var(--red); }
+  span.ieg-dot { cursor: default; }
+  span.ieg-dot:hover::before { background: rgba(0,0,0,0.18); }
+  span.ieg-dot.is-on:hover::before { background: var(--ink); }
 
   /* 움직임을 줄이도록 설정한 사람에게는 모든 움직임을 끈다 */
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
+    .ieg-slide.is-out { visibility: hidden; }   /* 넘김 효과가 없으면 나가는 장은 바로 숨긴다(글이 겹치지 않게) */
     .ieg-sheet:hover { transform: none; }
-    /* 광고 띠는 멈춘 채 옆으로 밀어 본다(둘째 묶음은 숨김) */
-    .ieg-reel { overflow-x: auto; }
-    .ieg-reel-set[aria-hidden] { display: none; }
   }
 </style>
 </helmet>
@@ -628,48 +611,29 @@
   <!-- ── 홈: PC에서는 왼쪽 최신 소식지, 오른쪽 최근 기사를 한 화면에 다 보이게 놓는다.
        좁은 화면에서는 위아래로 쌓인다. 더보기는 각 페이지로 넘어간다. ── -->
   <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
-  <!-- ── 홈 맨 위 광고 띠: 회사 사업 분야·설치 사례 사진 카드가 화면 폭 가득 가로로 끝없이 흐른다(회사소개서에서 가져옴).
-       누르면 회사 홈페이지. 같은 묶음을 두 번 이어 붙이고 띠를 정확히 반(한 묶음)만큼 옮겨 이음매 없이 돈다.
-       둘째 묶음은 화면 읽기·탭 이동에서 뺀다. 아래 두 패널은 스크롤하면 한 화면을 채운다. ── -->
-  <section class="ieg-reel-sec" aria-label="아이지 사업 분야와 설치 사례">
-    <div class="ieg-in ieg-reel-head">
-      <div>
-        <p class="ieg-reel-eyebrow">IEG Business &amp; Cases</p>
-        <h2 class="ieg-reel-h">산업 현장을 바꾸는<br class="ieg-br"> 아이지의 기술교육</h2>
+  <!-- ── 홈 맨 위: 왼쪽 사업 분야, 오른쪽 그 사업 분야의 설치 사례(사용자 스케치, 2026-12-01).
+       한 장씩 옆으로 넘어간다. 오른쪽이 그 분야 사례를 다 보여 주면 왼쪽이 다음 분야로 넘어가고, 마지막 다음은 처음으로.
+       슬라이드는 스크립트(bizView·caseView)가 그린다. 누르면 회사 홈페이지(새 창). ── -->
+  <section class="ieg-tile ieg-biz-tile">
+    <div class="ieg-in ieg-biz">
+      <div class="ieg-panel ieg-biz-panel">
+        <div class="ieg-sec-head">
+          <h2>사업 분야</h2>
+          <div class="ieg-biz-links">
+            <a class="ieg-biz-link" href="https://www.ieg.kr/" target="_blank" rel="noopener">회사 홈페이지<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5h5.5V8M9.5 2.5 2.5 9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="ieg-biz-link" href="https://ieglab.com/" target="_blank" rel="noopener">IEGLAB.COM<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5h5.5V8M9.5 2.5 2.5 9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+        </div>
+        {{ bizView }}
       </div>
-      <div class="ieg-reel-ctl">
-        <a class="ieg-reel-more" href="https://www.ieg.kr/" target="_blank" rel="noopener">회사 홈페이지<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5h5.5V8M9.5 2.5 2.5 9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <a class="ieg-reel-more" href="https://ieglab.com/" target="_blank" rel="noopener">IEGLAB.COM<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5h5.5V8M9.5 2.5 2.5 9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <div class="ieg-panel ieg-biz-panel">
+        <div class="ieg-sec-head">
+          <h2>설치 사례</h2>
+          <p class="ieg-note ieg-biz-now">{{ bizNow }}</p>
+        </div>
+        {{ caseView }}
       </div>
     </div>
-    <div class="ieg-in"><div class="ieg-reel">
-      <div class="ieg-reel-track">
-        <div class="ieg-reel-set">
-          <sc-for list="{{ reel }}" as="r" hint-placeholder-count="6">
-              <a class="ieg-reel-card" href="https://www.ieg.kr/" target="_blank" rel="noopener" title="{{ r.title }} — 아이지 홈페이지(새 창)">
-                <img src="{{ r.src }}" alt="" decoding="async">
-                <span class="ieg-reel-txt">
-                  <span class="{{ r.tagCls }}">{{ r.tag }}</span>
-                  <span class="ieg-reel-title">{{ r.title }}</span>
-                  <span class="ieg-reel-desc">{{ r.desc }}</span>
-                </span>
-              </a>
-          </sc-for>
-        </div>
-        <div class="ieg-reel-set" aria-hidden="true">
-          <sc-for list="{{ reel }}" as="r" hint-placeholder-count="6">
-              <a class="ieg-reel-card" href="https://www.ieg.kr/" target="_blank" rel="noopener" tabindex="-1">
-                <img src="{{ r.src }}" alt="" decoding="async">
-                <span class="ieg-reel-txt">
-                  <span class="{{ r.tagCls }}">{{ r.tag }}</span>
-                  <span class="ieg-reel-title">{{ r.title }}</span>
-                  <span class="ieg-reel-desc">{{ r.desc }}</span>
-                </span>
-              </a>
-          </sc-for>
-        </div>
-      </div>
-    </div></div>
   </section>
   <section class="ieg-tile ieg-home-tile">
     <div class="ieg-in ieg-home">
@@ -1051,29 +1015,49 @@ ISSUES.forEach((g, gi) => g.pages.forEach((p, pi) => {
 }));
 
 
-// 홈 아래 광고 띠: 회사소개서(참고/IEG company profile files.zip)의 사업 분야(b)·국내외 설치 사례(c).
-// t 제목, d 한 줄 설명. 사진은 uploads/reel/에 폭 960px로 줄여 둔다. 순서대로 흐르고 끝나면 처음으로 이어진다.
-const REEL = [
-  { k: 'b', src: 'uploads/reel/b1.jpg',  t: '피지컬 AI 교육 장비', d: '스스로 판단하고 실행하는 자율제조·휴머노이드 실습' },
-  { k: 'b', src: 'uploads/reel/b2.jpg',  t: '반도체 공정 교육 장비', d: '직접 만지고 분해·조립하는 실무형 공정 교육' },
-  { k: 'b', src: 'uploads/reel/b3.jpg',  t: '스마트팩토리 교육 장비', d: 'Sensor·MES·IoT·Robot·SCADA를 잇는 통합 실습' },
-  { k: 'b', src: 'uploads/reel/b4.jpg',  t: '로봇 교육 장비', d: '산업용·협동·자율주행 로봇 교육 시스템' },
-  { k: 'b', src: 'uploads/reel/b5.jpg',  t: '신재생기술 교육 장비', d: '태양광·ESS 발전·저장·제어 전 과정 실습' },
-  { k: 'b', src: 'uploads/reel/b6.jpg',  t: '전기·전자·자동제어 교육 장비', d: '스마트 제조를 받치는 기초 기술 교육' },
-  { k: 'b', src: 'uploads/reel/b7.jpg',  t: 'IEG LAB · OPEN LAB 기술 교육', d: '온라인 교육과 실장비 집체 교육을 하나의 과정으로' },
-  { k: 'b', src: 'uploads/reel/b8.jpg',  t: '해외 기술 교육 사업 · ODA', d: 'EDCF 기술교육 학교 구축부터 해외법인 교육센터까지' },
-  { k: 'c', src: 'uploads/reel/c01.jpg', t: '전북대 피지컬 AI 자율제조 실증센터', d: '제조공정·물류 혼합형 테스트베드' },
-  { k: 'c', src: 'uploads/reel/c02.jpg', t: '반도체 8대 공정 교육 장비', d: '웨이퍼 제조부터 패키징까지 8단계 교육 시스템' },
-  { k: 'c', src: 'uploads/reel/c03.jpg', t: '반도체 교육센터 · 실습장비 구축', d: '플라즈마 응용·설비보전·유지보수 실습장비' },
-  { k: 'c', src: 'uploads/reel/c04.jpg', t: '스마트팩토리 테스트베드 · 데모공장', d: '핵심 보유 기술을 적용한 데모공장' },
-  { k: 'c', src: 'uploads/reel/c05.jpg', t: '자동화 생산공정 · 통합 운용 시스템', d: '로봇·AMR·센서를 연동한 데이터 기반 운용' },
-  { k: 'c', src: 'uploads/reel/c06.jpg', t: '한국로봇산업진흥원 5G 로봇 실증센터', d: '10여 종 이기종 로봇과 5G 통합관제' },
-  { k: 'c', src: 'uploads/reel/c07.jpg', t: '미래직업교육 로봇 실습실', d: '협동로봇·머신텐딩·모바일로봇 실습 환경' },
-  { k: 'c', src: 'uploads/reel/c08.jpg', t: '자동제어 · 전기 · 전자 실습실', d: '전기기계·센서·전력보호계전기 실습실' },
-  { k: 'c', src: 'uploads/reel/c09.jpg', t: 'MES · 디지털트윈 소프트웨어', d: 'XR·VR 디지털트윈과 AR 데이터 시각화' },
-  { k: 'c', src: 'uploads/reel/c10.jpg', t: 'XR 콘텐츠 · 실습 시스템 구축', d: '안전·스마트공장·반도체·로봇·전기차 콘텐츠' },
-  { k: 'c', src: 'uploads/reel/c11.jpg', t: '케냐 KAIST 기술교육 인프라 구축', d: 'EDCF ODA 실습동 교육 인프라 구축' },
-  { k: 'c', src: 'uploads/reel/c12.jpg', t: '대기업 해외법인 기술교육센터', d: '기술인력양성센터 교육과정·장비 공급' }
+// 홈 맨 위 두 패널: 사업 분야(왼쪽)와 그 분야의 설치 사례(오른쪽). 회사소개서(참고/IEG company profile files.zip)의 문구·사진.
+// 사진은 uploads/biz/(폭 최대 1200px). 사례가 없는 분야(신재생기술 교육 장비)는 넣지 않았다.
+const BIZ_STEP = 3500;   // 한 장을 보여 주는 시간(ms)
+const AREAS = [
+  { img: 'uploads/biz/a1.jpg', t: '피지컬 AI 교육 장비', d: '스스로 판단하고 실행하는 자율제조 · 휴머노이드 실습', cases: [
+    { img: 'uploads/biz/a1-1.jpg', t: '전북대 피지컬 AI 실증센터', d: '피지컬 AI 자율제조 실증센터 구축' },
+    { img: 'uploads/biz/a1-2.jpg', t: '전북대 피지컬 AI 실증센터', d: '제조공정 · 물류 혼합형 테스트베드' },
+    { img: 'uploads/biz/a1-3.jpg', t: '전북대 피지컬 AI 실증센터', d: '기술 공급기업과 수요기업 테스트를 위한 실증 공간' }
+  ] },
+  { img: 'uploads/biz/a2.jpg', t: '반도체 공정 교육 장비', d: '직접 만지고 분해 · 조립하는 실무형 공정 교육', cases: [
+    { img: 'uploads/biz/a2-1.jpg', t: '반도체 8대 공정 교육 장비', d: '웨이퍼 제조부터 패키징까지 8단계 교육 시스템' },
+    { img: 'uploads/biz/a2-2.jpg', t: '반도체 포토(Photo) 공정 교육 장비', d: 'LPM · 얼라이너 · 스핀코터 등 모듈 심화 학습' },
+    { img: 'uploads/biz/a2-3.jpg', t: '반도체 교육센터 · 실습장비 구축', d: '플라즈마 응용 · 설비보전 · 유지보수 실습장비' }
+  ] },
+  { img: 'uploads/biz/a3.jpg', t: '스마트팩토리 교육 장비', d: 'Sensor · MES · IoT · Robot · SCADA를 잇는 통합 실습', cases: [
+    { img: 'uploads/biz/a3-1.jpg', t: '스마트팩토리 테스트베드 · 데모공장', d: 'Sensor & Device · MES & CPS · IoT · Robot · SCADA & Mobile · Big Data' },
+    { img: 'uploads/biz/a3-2.jpg', t: '자동화 생산공정 · 통합 운용 시스템', d: '산업용 로봇 · 협동로봇 · AMR · 센서를 연동한 실습 환경' },
+    { img: 'uploads/biz/a3-3.jpg', t: '자동화 생산공정 · 통합 운용 시스템', d: '데이터 기반 통합 운용 실습' }
+  ] },
+  { img: 'uploads/biz/a4.jpg', t: '로봇 교육 장비', d: '산업용 · 협동 · 자율주행 로봇 교육 시스템', cases: [
+    { img: 'uploads/biz/a4-1.jpg', t: '한국로봇산업진흥원 5G 로봇 실증센터', d: '10여 종 이기종 로봇 · 5G 통합관제' },
+    { img: 'uploads/biz/a4-2.jpg', t: '한국로봇산업진흥원 5G 로봇 실증센터', d: '자동차 / 전자제품 4종 혼류 생산' },
+    { img: 'uploads/biz/a4-3.jpg', t: '미래직업교육 로봇 실습실', d: '협동로봇 · 머신텐딩 · 모바일로봇' }
+  ] },
+  { img: 'uploads/biz/a5.jpg', t: '전기 · 전자 · 자동제어 교육 장비', d: '스마트 제조를 받치는 기초 기술 교육', cases: [
+    { img: 'uploads/biz/a5-1.jpg', t: '자동제어 · 전기 · 전자 실습실', d: '전기기계 구조 · 전기전자 기초 실습' },
+    { img: 'uploads/biz/a5-2.jpg', t: '자동제어 · 전기 · 전자 실습실', d: '센서 · 전력보호계전기 등 산업 현장 맞춤 실습' }
+  ] },
+  { img: 'uploads/biz/a6.jpg', t: '소프트웨어 솔루션', d: 'MES · 디지털트윈 · AR · XR 교육 소프트웨어', cases: [
+    { img: 'uploads/biz/a6-1.jpg', t: '소프트웨어 개발 사례', d: 'MES · XR / VR 디지털트윈 · AR 데이터 시각화' },
+    { img: 'uploads/biz/a6-2.jpg', t: 'XR 콘텐츠 개발', d: '안전 · 스마트공장 · 반도체 · 로봇 · 전기차 콘텐츠' },
+    { img: 'uploads/biz/a6-3.jpg', t: 'XR 시스템 구축', d: '디지털트윈 · XR 실습 시스템 구축' }
+  ] },
+  { img: 'uploads/biz/a7.jpg', t: 'IEG LAB · OPEN LAB 기술 교육', d: '온라인 교육과 실장비 집체 교육을 하나의 과정으로', cases: [
+    { img: 'uploads/biz/a7-1.jpg', t: 'OPEN LAB 실습실', d: '첨단 기술 실습 거점의 실장비 집체 교육' },
+    { img: 'uploads/biz/a7-2.jpg', t: 'OPEN LAB 이론실', d: '교육청 지정 특수분야 연수 · 대상별 맞춤 과정' },
+    { img: 'uploads/biz/a7-3.jpg', t: 'OPEN LAB 쇼룸', d: '온라인과 현장을 잇는 실무형 기술 교육' }
+  ] },
+  { img: 'uploads/biz/a8.jpg', t: '해외 기술 교육 사업 · ODA', d: 'EDCF 기술교육 학교 구축부터 해외법인 교육센터까지', cases: [
+    { img: 'uploads/biz/a8-1.jpg', t: '케냐 KAIST 인프라 구축', d: '실습동 교육 인프라 · 실습장비 설치 및 검수' },
+    { img: 'uploads/biz/a8-2.jpg', t: '케냐 KAIST 현지 교육 운영', d: '협동로봇 교육 · 스마트팩토리 견학 · 정부 대표단 방문' },
+    { img: 'uploads/biz/a8-3.jpg', t: '대기업 해외법인 기술교육센터', d: '기술인력양성센터 교육과정 · 장비 공급 및 강사 육성' }
+  ] }
 ];
 
 // 홈 오른쪽 칸에 싣는 최근 사진 기사 수(최대). 화면 높이에 따라 CSS가 5~8건만 보이게 줄인다.
@@ -1686,8 +1670,8 @@ function playIegFinale(opt) {
   const html = document.documentElement, prevOverflow = html.style.overflow;
   html.style.overflow = 'hidden';
   const T0 = 0.75;   // 장면 시계는 여기서 시작한다(판금 조각이 곧 나타나도록 앞부분을 건너뛴다)
-  // 로고 장면 동안에는 배경(점 물결)만 남기고 모든 항목을 숨긴다(사용자 요청): 패널·맨 위로 버튼·홈 광고 띠
-  const panelsEl = Array.from(document.querySelectorAll('.ieg-panel, .ieg-top, .ieg-reel-sec'));
+  // 로고 장면 동안에는 배경(점 물결)만 남기고 모든 항목을 숨긴다(사용자 요청): 모든 패널(사업 분야·설치 사례 포함)·맨 위로 버튼
+  const panelsEl = Array.from(document.querySelectorAll('.ieg-panel, .ieg-top'));
   const navEl = document.querySelector('.ieg-nav');
   let abortAt = -1;
   const hideAmt = (t) => opt.intro ? 1 : seg(t, T0, T0 + 0.3);
@@ -1823,6 +1807,8 @@ class Component extends DCLogic {
   state = {
     ...parseHash(),     // view: 'home' | 'newsletter' | 'press', page: 언론 보도 쪽 번호
     modalIndex: null, modalText: false, showTop: false,   // modalText: 확대 보기를 글로 보는 중
+    // 홈 위 두 패널 슬라이드: 지금 분야·사례, 바로 앞 장(나가는 장), 장이 바뀐 횟수(새로 그려 넘김 효과를 내는 key)
+    biz: 0, cas: 0, bizPrev: null, casPrev: null, bizN: 0, casN: 0,
     secret: null, secretErr: false, secretDoc: null,     // secret: null | 'ask'(비밀번호 창) | 'open'(글 보기)
     brokenImg: {}   // 불러오지 못한 썸네일 주소. 그 기사는 썸네일 칸 없이 글만 보인다.
   };
@@ -1905,12 +1891,13 @@ class Component extends DCLogic {
       }
     };
     window.addEventListener('click', this._onSeq, true);
-    // 광고 띠 카드를 마우스로 누르면(새 창) 포커스를 바로 거둔다 — 돌아왔을 때 띠가 멈춰 있지 않게
+    // 슬라이드·회사 링크를 마우스로 누르면(새 창) 포커스를 바로 거둔다(돌아왔을 때 포커스 테두리가 남지 않게)
     this._onReelClick = (e) => {
-      const a = e.target.closest && e.target.closest('.ieg-reel-card, .ieg-reel-more');
+      const a = e.target.closest && e.target.closest('.ieg-slide, .ieg-biz-link');
       if (a && e.detail > 0) setTimeout(() => a.blur(), 0);
     };
     window.addEventListener('click', this._onReelClick, true);
+    this.startBiz();
     this.scanThumbs();
     window.addEventListener('keydown', this._onKey);
     window.addEventListener('scroll', this._onScroll, { passive: true });
@@ -1954,6 +1941,7 @@ class Component extends DCLogic {
     window.removeEventListener('click', this._onDbl, true);
     window.removeEventListener('click', this._onSeq, true);
     window.removeEventListener('click', this._onReelClick, true);
+    clearInterval(this._bizT);
     if (this._sraf) cancelAnimationFrame(this._sraf);
     if (this._fx) this._fx.stop();
     clearTimeout(this._introT); clearTimeout(this._preT);
@@ -1963,6 +1951,51 @@ class Component extends DCLogic {
 
   closeModal() {
     this.setState({ modalIndex: null, modalText: false });
+  }
+
+  // 홈 위 두 패널: BIZ_STEP마다 오른쪽 사례를 한 장 넘기고, 그 분야 사례를 다 보였으면 왼쪽 분야도 다음으로 넘긴다
+  startBiz() {
+    clearInterval(this._bizT);
+    this._bizT = setInterval(() => this.stepBiz(), BIZ_STEP);
+    this.preloadBiz();
+  }
+  // 다음에 보일 사진을 미리 받아 둔다(넘어갈 때 사진이 늦게 떠 검은 면이 보이지 않게)
+  preloadBiz() {
+    const s = this.state, a = AREAS[s.biz], next = [];
+    if (s.cas + 1 < a.cases.length) next.push(a.cases[s.cas + 1].img);
+    else { const b = AREAS[(s.biz + 1) % AREAS.length]; next.push(b.img, b.cases[0].img); }
+    next.forEach(src => { const im = new Image(); im.src = src; });
+  }
+  stepBiz() {
+    this.setState(s => {
+      const nCases = AREAS[s.biz].cases.length;
+      const casPrev = { a: s.biz, c: s.cas };
+      if (s.cas + 1 < nCases) return { cas: s.cas + 1, casPrev, casN: s.casN + 1 };
+      return { biz: (s.biz + 1) % AREAS.length, bizPrev: s.biz, bizN: s.bizN + 1, cas: 0, casPrev, casN: s.casN + 1 };
+    }, () => this.preloadBiz());
+  }
+  // 왼쪽 점을 누르면 그 분야로 바로 간다(시간은 처음부터 다시 잰다)
+  goBiz(i) {
+    this.setState(s => i === s.biz ? null : ({
+      biz: i, bizPrev: s.biz, bizN: s.bizN + 1, cas: 0, casPrev: { a: s.biz, c: s.cas }, casN: s.casN + 1
+    }), () => this.preloadBiz());
+    this.startBiz();
+  }
+  // 슬라이드 한 칸: 나가는 장(앞 장)과 들어오는 장(지금 장)을 겹쳐 그린다. 처음 그릴 때(n = 0)는 넘김 효과 없이.
+  slidesEl(kind, cur, prev, n) {
+    const h = React.createElement;
+    const one = (it, cls, key, hidden) => h('a', {
+      key, className: 'ieg-slide' + cls, href: 'https://www.ieg.kr/', target: '_blank', rel: 'noopener',
+      tabIndex: hidden ? -1 : undefined, 'aria-hidden': hidden ? 'true' : undefined
+    },
+      h('img', { src: it.img, alt: '', decoding: 'async' }),
+      h('span', { className: 'ieg-slide-txt' },
+        h('span', { className: 'ieg-slide-title' }, it.t),
+        h('span', { className: 'ieg-slide-desc' }, it.d)));
+    const kids = [];
+    if (prev && n > 0) kids.push(one(prev, ' is-out', kind + (n - 1), true));
+    kids.push(one(cur, n > 0 ? ' is-in' : '', kind + n, false));
+    return h('div', { className: 'ieg-slides', 'aria-live': 'off' }, kids);
   }
 
   closeSecret() {
@@ -2081,11 +2114,17 @@ class Component extends DCLogic {
 
     return {
       isHome: s.view === 'home',
-      reel: REEL.map(r => ({
-        src: r.src, title: r.t, desc: r.d || '',
-        tag: r.k === 'b' ? '사업 분야' : '설치 사례',
-        tagCls: r.k === 'b' ? 'ieg-reel-tag' : 'ieg-reel-tag is-case'
-      })),
+      bizNow: AREAS[s.biz].t,
+      bizView: React.createElement(React.Fragment, null,
+        this.slidesEl('b', AREAS[s.biz], s.bizPrev !== null ? AREAS[s.bizPrev] : null, s.bizN),
+        React.createElement('div', { className: 'ieg-dots' }, AREAS.map((a, i) => React.createElement('button', {
+          key: i, type: 'button', className: i === s.biz ? 'ieg-dot is-on' : 'ieg-dot',
+          'aria-label': a.t, 'aria-current': i === s.biz ? 'true' : undefined, onClick: () => this.goBiz(i)
+        })))),
+      caseView: React.createElement(React.Fragment, null,
+        this.slidesEl('c', AREAS[s.biz].cases[s.cas], s.casPrev ? AREAS[s.casPrev.a].cases[s.casPrev.c] : null, s.casN),
+        React.createElement('div', { className: 'ieg-dots', 'aria-hidden': 'true' }, AREAS[s.biz].cases.map((c, i) =>
+          React.createElement('span', { key: i, className: i === s.cas ? 'ieg-dot is-on' : 'ieg-dot' })))),
       isNlPage: s.view === 'newsletter',
       isPressPage: s.view === 'press',
       linkNlClass: s.view === 'newsletter' ? 'ieg-link is-on' : 'ieg-link',

@@ -591,13 +591,12 @@
   }
   .ieg-ad-btn svg { width: 11px; height: 11px; }
   .ieg-ad-btn:hover { background: #FFFFFF; color: var(--ink); }
-  /* 지금 몇 번째인지: 아래 가운데 작은 점. 왼쪽 점은 누르면 그 분야로 간다. */
+  /* 지금 몇 번째인지: 아래 가운데 작은 점. 누르면 그 장으로 간다(왼쪽은 분야, 오른쪽은 그 분야의 사례). */
   .ieg-dots { position: absolute; left: 0; right: 0; bottom: clamp(12px, 1.4vw, 18px); z-index: 2; display: flex; justify-content: center; gap: 2px; }
   .ieg-dot { width: 22px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
   .ieg-dot::before { content: ''; width: 6px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.42); transition: width .3s var(--ease), background .3s var(--ease); }
   .ieg-dot.is-on::before { width: 20px; background: #FFFFFF; }
   button.ieg-dot:hover::before { background: #FFFFFF; }
-  span.ieg-dot { cursor: default; }
   @media (max-width: 640px) {
     .ieg-ad { height: 300px; }
     .ieg-ad-btn { width: 108px; height: 32px; font-size: 12px; }
@@ -642,7 +641,7 @@
     <div class="ieg-in ieg-biz">
       <div class="ieg-ad">
         {{ bizView }}
-        <p class="ieg-ad-label">사업 분야<span class="ieg-ad-count">{{ bizCount }}</span></p>
+        <p class="ieg-ad-label">사업 분야</p>
         <div class="ieg-ad-cta">
           <a class="ieg-ad-btn" href="https://www.ieg.kr/" target="_blank" rel="noopener">회사 홈페이지<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5h5.5V8M9.5 2.5 2.5 9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
           <a class="ieg-ad-btn" href="https://ieglab.com/" target="_blank" rel="noopener">IEGLAB.COM<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5h5.5V8M9.5 2.5 2.5 9.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -1999,6 +1998,11 @@ class Component extends DCLogic {
     }), () => this.preloadBiz());
     this.startBiz();
   }
+  // 오른쪽 점을 누르면 지금 분야의 그 사례로 바로 간다(시간은 처음부터 다시 잰다)
+  goCase(i) {
+    this.setState(s => i === s.cas ? null : ({ cas: i, casPrev: { a: s.biz, c: s.cas }, casN: s.casN + 1 }), () => this.preloadBiz());
+    this.startBiz();
+  }
   // 슬라이드 한 칸: 나가는 장(앞 장)과 들어오는 장(지금 장)을 겹쳐 그린다. 처음 그릴 때(n = 0)는 넘김 효과 없이.
   slidesEl(kind, cur, prev, n) {
     const h = React.createElement;
@@ -2132,7 +2136,6 @@ class Component extends DCLogic {
     return {
       isHome: s.view === 'home',
       bizNow: AREAS[s.biz].t,
-      bizCount: String(s.biz + 1).padStart(2, '0') + ' / ' + String(AREAS.length).padStart(2, '0'),
       bizView: this.slidesEl('b', AREAS[s.biz], s.bizPrev !== null ? AREAS[s.bizPrev] : null, s.bizN),
       bizDots: React.createElement('div', { className: 'ieg-dots' }, AREAS.map((a, i) => React.createElement('button', {
         key: i, type: 'button', className: i === s.biz ? 'ieg-dot is-on' : 'ieg-dot',
@@ -2140,8 +2143,10 @@ class Component extends DCLogic {
       }))),
       caseView: this.slidesEl('c', AREAS[s.biz].cases[s.cas], s.casPrev ? AREAS[s.casPrev.a].cases[s.casPrev.c] : null, s.casN),
       caseDots: AREAS[s.biz].cases.length > 1
-        ? React.createElement('div', { className: 'ieg-dots', 'aria-hidden': 'true' }, AREAS[s.biz].cases.map((c, i) =>
-            React.createElement('span', { key: i, className: i === s.cas ? 'ieg-dot is-on' : 'ieg-dot' })))
+        ? React.createElement('div', { className: 'ieg-dots' }, AREAS[s.biz].cases.map((c, i) => React.createElement('button', {
+            key: i, type: 'button', className: i === s.cas ? 'ieg-dot is-on' : 'ieg-dot',
+            'aria-label': c.t, 'aria-current': i === s.cas ? 'true' : undefined, onClick: () => this.goCase(i)
+          })))
         : null,
       isNlPage: s.view === 'newsletter',
       isPressPage: s.view === 'press',

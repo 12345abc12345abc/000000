@@ -575,13 +575,13 @@
     font-family: var(--font-display); font-size: clamp(26px, 3vw, 42px); font-weight: 800; line-height: 1.15; letter-spacing: -0.045em;
     word-break: keep-all; text-wrap: balance;
   }
+  .ieg-slide-group { margin-bottom: -4px; font-size: clamp(13px, 1.1vw, 15px); font-weight: 700; letter-spacing: 0.02em; color: rgba(255,255,255,0.78); }
   .ieg-slide-desc { font-size: clamp(14px, 1.2vw, 17px); line-height: 1.45; color: rgba(255,255,255,0.84); word-break: keep-all; }
   /* 구분 글자: 작고 옅게 */
   .ieg-ad-label {
     position: absolute; left: clamp(22px, 2.6vw, 40px); top: clamp(18px, 2vw, 28px); z-index: 2; margin: 0;
     display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.72);
   }
-  .ieg-ad-count::before { content: '·'; margin-right: 8px; }
   /* 회사 링크 두 개: 같은 크기·같은 글자 크기(사용자 요청) */
   .ieg-ad-cta { position: absolute; right: clamp(18px, 2vw, 28px); top: clamp(14px, 1.6vw, 22px); z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .ieg-ad-btn {
@@ -650,7 +650,7 @@
       </div>
       <div class="ieg-ad">
         {{ caseView }}
-        <p class="ieg-ad-label">설치 사례<span class="ieg-ad-count">{{ bizNow }}</span></p>
+        <p class="ieg-ad-label">{{ caseLabel }}<span class="ieg-ad-count">{{ caseSub }}</span></p>
         {{ caseDots }}
       </div>
     </div>
@@ -1065,10 +1065,16 @@ const AREAS = [
     { img: 'uploads/biz/a6-2.jpg', t: 'XR 콘텐츠 개발', d: '안전 · 스마트공장 · 반도체 · 로봇 · 전기차 콘텐츠' },
     { img: 'uploads/biz/a6-3.jpg', t: 'XR 시스템 구축', d: '디지털트윈 · XR 실습 시스템 구축' }
   ] },
-  { img: 'uploads/biz/a7.jpg', t: '첨단 기술 교육 사업', d: '온라인과 현장을 잇는 아이지의 실무형 기술 교육', cases: [
-    { img: 'uploads/biz/a7-1.jpg', t: '이론 교육실', d: 'PLC 기초 · 심화 개념, 산업용 및 협동로봇 이론, AI · 스마트팩토리 개론, 산업자동화 이론 교육' },
-    { img: 'uploads/biz/a7-2.jpg', t: '실기 실습실', d: 'PLC · 협동로봇 제어 실습, HMI 작화 · 모니터링, 공압 & 전기 회로 실습, 모터 & 인버터 제어' },
-    { img: 'uploads/biz/a7-3.jpg', t: '체험 학습실', d: 'PLC & 로봇 제어 시스템, 실시간 구동 자동화 라인, Physical AI 융합 자동화, XR 디지털트윈 체험' }
+  // 첨단 기술 교육 사업은 설치 사례가 아니라 IEG LAB·OPEN LAB 소개(사용자 요청: 설치 사례라고 하지 말고 따로) — side가 오른쪽 구분 글자
+  { img: 'uploads/biz/a7.jpg', t: '첨단 기술 교육 사업', d: '온라인과 현장을 잇는 아이지의 실무형 기술 교육',
+    side: 'IEG LAB 온라인 교육 · OPEN LAB 집체 교육', cases: [
+    { img: 'uploads/biz/a7-1.jpg', t: 'IEG LAB 온라인 교육', d: '시간과 장소의 제약 없이 PC · 태블릿 · 모바일로 접속해, 영상 · 3D · VR · 시뮬레이션 콘텐츠로 이론과 디지털 실습을 학습합니다.' },
+    { img: 'uploads/biz/a7-2.webp', g: 'IEGLAB.COM', t: '영상', d: '개념 · 원리 이해' },
+    { img: 'uploads/biz/a7-3.webp', g: 'IEGLAB.COM', t: 'VR', d: '공정 환경 · 작업 체험' },
+    { img: 'uploads/biz/a7-4.webp', g: 'IEGLAB.COM', t: '시뮬레이션', d: '제어 · 가상 실습' },
+    { img: 'uploads/biz/a7-5.jpg', g: 'OPEN LAB', t: '이론 교육실', d: 'PLC 기초 · 심화 개념, 산업용 및 협동로봇 이론, AI · 스마트팩토리 개론, 산업자동화 이론 교육' },
+    { img: 'uploads/biz/a7-6.jpg', g: 'OPEN LAB', t: '실기 실습실', d: 'PLC · 협동로봇 제어 실습, HMI 작화 · 모니터링, 공압 & 전기 회로 실습, 모터 & 인버터 제어' },
+    { img: 'uploads/biz/a7-7.jpg', g: 'OPEN LAB', t: '체험 학습실', d: 'PLC & 로봇 제어 시스템, 실시간 구동 자동화 라인, Physical AI 융합 자동화, XR 디지털트윈 체험' }
   ] },
   { img: 'uploads/biz/a8.jpg', t: '해외 기술 교육 사업', d: '글로벌 협력으로 교육의 미래를 선도하는 아이지', cases: [
     { img: 'uploads/biz/a8-1.jpg', t: '케냐 KAIST 인프라 구축', d: '실습동 교육 인프라 · 실습장비 설치 및 검수' },
@@ -2011,6 +2017,7 @@ class Component extends DCLogic {
     },
       h('img', { src: it.img, alt: '', decoding: 'async' }),
       h('span', { className: 'ieg-slide-txt' },
+        it.g ? h('span', { className: 'ieg-slide-group' }, it.g) : null,
         h('span', { className: 'ieg-slide-title' }, it.t),
         h('span', { className: 'ieg-slide-desc' }, it.d)));
     const kids = [];
@@ -2135,7 +2142,8 @@ class Component extends DCLogic {
 
     return {
       isHome: s.view === 'home',
-      bizNow: AREAS[s.biz].t,
+      caseLabel: AREAS[s.biz].side || '설치 사례',
+      caseSub: AREAS[s.biz].side ? '' : '·  ' + AREAS[s.biz].t,
       bizView: this.slidesEl('b', AREAS[s.biz], s.bizPrev !== null ? AREAS[s.bizPrev] : null, s.bizN),
       bizDots: React.createElement('div', { className: 'ieg-dots' }, AREAS.map((a, i) => React.createElement('button', {
         key: i, type: 'button', className: i === s.biz ? 'ieg-dot is-on' : 'ieg-dot',

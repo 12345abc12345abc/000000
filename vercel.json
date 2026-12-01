@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "",
-  "buildCommand": "rm -rf dist && mkdir -p dist && cp \"0/IEG NEWS.dc.html\" dist/index.html && cp 0/support.js dist/ && cp -r 0/uploads dist/",
+  "buildCommand": "rm -rf dist && mkdir -p dist && cp \"0/IEG NEWS.dc.html\" dist/index.html && cp 0/support.js dist/ && cp -r 0/uploads dist/ && cp 0/googlef34efadaefb2b156.html dist/",
   "outputDirectory": "dist",
   "headers": [
     {

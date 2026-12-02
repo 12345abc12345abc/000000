@@ -1795,8 +1795,8 @@ function playIegFinale(opt) {
 }
 
 // ── 숨긴 회사 소개 글 ──
-// 머리 막대의 소식지(n)·언론 보도(p)를 이 순서로 누르면(누름 사이 4초 안) 비밀번호 창이 뜬다.
-const SECRET_SEQ = 'nnppnnppnnpp';
+// 홈 왼쪽 광고(사업 분야) 아래 맨 앞 점을 SECRET_CLICKS번 연속으로 누르면(누름 사이 2초 안, 다른 곳을 누르면 처음부터) 비밀번호 창이 뜬다.
+const SECRET_CLICKS = 10;
 const SECRET_PW = 'ieg2009';
 const SECRET_SRC = '0.txt';   // 0/0.txt (배포 시 사이트 루트로 복사)
 // 텍스트 파일을 줄 단위로 읽어 글 블록으로 정리한다.
@@ -1899,18 +1899,18 @@ class Component extends DCLogic {
       this.setState(s => ({ modalText: !s.modalText }));
     };
     window.addEventListener('click', this._onDbl, true);
-    // 머리 막대 소식지·언론 보도 누름 순서를 모아 SECRET_SEQ와 같으면 비밀번호 창을 연다
-    this._seq = ''; this._seqT = 0;
+    // 왼쪽 광고(사업 분야)의 맨 앞 점을 연속으로 SECRET_CLICKS번 누르면 비밀번호 창을 연다
+    this._seqN = 0; this._seqT = 0;
     this._onSeq = (e) => {
-      const a = e.target.closest && e.target.closest('.ieg-links a');
-      if (!a) return;
-      const k = (a.getAttribute('href') || '').indexOf('press') >= 0 ? 'p' : 'n';
+      const ad = document.querySelector('.ieg-ad');
+      const first = ad && ad.querySelector('button.ieg-dot');
+      const hit = first && e.target.closest && e.target.closest('button.ieg-dot') === first;
+      if (!hit) { this._seqN = 0; return; }
       const now = Date.now();
-      if (now - this._seqT > 4000) this._seq = '';
+      if (now - this._seqT > 2000) this._seqN = 0;
       this._seqT = now;
-      this._seq = (this._seq + k).slice(-SECRET_SEQ.length);
-      if (this._seq === SECRET_SEQ) {
-        this._seq = '';
+      if (++this._seqN >= SECRET_CLICKS) {
+        this._seqN = 0;
         this.setState({ secret: 'ask', secretErr: false });
       }
     };

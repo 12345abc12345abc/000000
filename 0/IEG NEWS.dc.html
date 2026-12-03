@@ -622,10 +622,10 @@
   <!-- 머리 막대: 제호(홈)와 두 페이지 바로가기. 늘 위에 붙어 있다. -->
   <header class="ieg-nav">
     <div class="ieg-in">
-      <h1 class="ieg-mark"><a href="#/" onClick="{{ markClick }}">IEG<span> NEWS</span></a></h1>
+      <h1 class="ieg-mark"><a href="/" onClick="{{ markClick }}">IEG<span> NEWS</span></a></h1>
       <nav class="ieg-links" aria-label="페이지">
-        <a class="{{ linkNlClass }}" href="#/newsletter">소식지</a>
-        <a class="{{ linkPressClass }}" href="#/press">언론 보도</a>
+        <a class="{{ linkNlClass }}" href="/newsletter">소식지</a>
+        <a class="{{ linkPressClass }}" href="/press">언론 보도</a>
       </nav>
     </div>
   </header>
@@ -677,7 +677,7 @@
             </div>
           </article>
         </sc-for>
-        <div class="ieg-more"><a class="ieg-pill" href="#/newsletter">더보기</a></div>
+        <div class="ieg-more"><a class="ieg-pill" href="/newsletter">더보기</a></div>
       </div>
 
       <div class="ieg-home-press ieg-panel">
@@ -704,7 +704,7 @@
               </a>
             </sc-for>
           </div>
-          <div class="ieg-more"><a class="ieg-pill" href="#/press">더보기</a></div>
+          <div class="ieg-more"><a class="ieg-pill" href="/press">더보기</a></div>
         </div>
       </div>
     </div>
@@ -1104,8 +1104,8 @@ const SORTED = [...ARTICLES].sort((a, b) =>
 const dateLabel = (d) => d.split('-').join('. ');
 const PAGE_COUNT = Math.max(1, Math.ceil(SORTED.length / PER_PAGE));
 
-// 화면(페이지)은 주소의 # 뒤로 정한다: '#/' 홈, '#/newsletter' 소식지, '#/press' · '#/press/2' 언론 보도.
-// 그래서 브라우저 뒤로 가기가 그대로 되고, 페이지 주소를 공유할 수도 있다.
+// 배포본에서는 소식지·언론 보도가 빌드로 만든 별도 페이지(/newsletter, /press …, build/build.mjs)이고,
+// 옛 해시 주소(#/press 등)는 홈 머리의 작은 스크립트가 새 주소로 옮긴다. 아래 해시 화면은 로컬 미리보기용으로만 남아 있다.
 const parseHash = () => {
   const m = (window.location.hash || '').match(/^#\/(newsletter|press)(?:\/(\d+))?/);
   if (!m) return { view: 'home', page: 1 };

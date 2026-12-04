@@ -49,7 +49,7 @@
   * { font-family: inherit; }
   /* 배경(패널 밖)을 두 번·여러 번 눌러도 글자가 선택돼 파랗게 칠해지지 않게 한다. 패널 안 글은 그대로 선택·복사할 수 있다. */
   body { -webkit-user-select: none; user-select: none; }
-  .ieg-panel, .ieg-modal-label, .ieg-zoom-text { -webkit-user-select: text; user-select: text; }
+  .ieg-panel, .ieg-modal-label, .ieg-zoom-text, .ieg-ad, .ieg-site-foot { -webkit-user-select: text; user-select: text; }
   a { color: var(--ink); text-decoration: none; }
   ::selection { background: rgba(255,179,0,0.38); color: var(--ink); }
   :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
@@ -1221,7 +1221,7 @@ function startDotWave(canvas) {
   // 패널·메뉴·버튼·링크가 아닌 빈 곳을 누르면 물결이 퍼진다
   // 배경을 누를 때 브라우저가 글자 선택(드래그 칠)을 시작하지 않게 막는다(두 번 누르기 포함)
   const onMouseDown = (e) => {
-    if (e.target.closest && e.target.closest('a, button, input, .ieg-panel, .ieg-modal')) return;
+    if (e.target.closest && e.target.closest('a, button, input, dialog, .ieg-panel, .ieg-modal, .ieg-ad, .ieg-site-foot, .ieg-doc, .ieg-secret')) return;
     e.preventDefault();
     const sel = window.getSelection && window.getSelection();
     if (sel && sel.rangeCount) sel.removeAllRanges();

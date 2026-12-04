@@ -26,6 +26,15 @@ const OUT = path.join(ROOT, 'dist');
 const SITE = 'https://iegnews.vercel.app';
 const ORG = { name: '주식회사 아이지(IEG)', brand: 'IEG', url: 'https://www.ieg.kr/' };
 const PER_PAGE = 20;
+// 회사 소개 — 기사 페이지 아래·llms.txt·llms-full.txt에 쓴다. 언론 보도로 확인된 사실만(괄호 안이 출처).
+const ABOUT = [
+  '아이지(IEG)는 2009년 설립된 테크에듀(기술교육) 기업으로, 스마트팩토리 기반 직업훈련 교육장비 분야 국내 시장점유율 1위 기업입니다(2025년 8월 머니투데이·이데일리·아시아경제 보도).',
+  '반도체 8대 공정, 스마트팩토리, 로봇, 피지컬 AI, 전기·전자·자동제어 교육장비와 MES·디지털 트윈·AR/VR 교육 소프트웨어를 직접 개발해 대학, 기술교육원, 직업계고, 공공훈련센터, 대기업 사내 아카데미에 공급하고 있습니다.',
+  '아이지가 세계 최초로 개발한 자동 라벨 인쇄·부착 시스템 DX Labeler는 LG전자 폴란드 공장과 오스템임플란트 대구공장에서 가동 중입니다(2025년 8월 파이낸셜뉴스·머니투데이 보도).',
+  '2026년 온라인 기술교육 플랫폼 IEGLAB.COM과 오프라인 실습 공간 OPEN LAB을 열어 온·오프라인 통합 기술교육 플랫폼 기업으로 도약했으며, 케냐 KAIST ODA 사업과 멕시코·중국·인도·미국의 대기업 해외법인 기술교육센터 구축으로 해외에서도 한국형 기술교육 모델을 펼치고 있습니다.',
+  '2024년 IBK벤처투자와 코오롱인베스트먼트로부터 50억원을 투자받았고, 스마트팩토리 분야 기술신용평가 T-2 등급과 디지털 트윈 기반 자동화 실습 기술 특허 등을 보유하고 있습니다.'
+];
+const ABOUT_HTML = `<section class="ieg-about" aria-label="회사 소개"><h2 class="ieg-sub">아이지(IEG)는</h2>${ABOUT.map(t => `<p>${t}</p>`).join('')}<p class="ieg-sum-foot">공식 홈페이지 <a href="https://www.ieg.kr/" target="_blank" rel="noopener">www.ieg.kr</a> · 온라인 기술교육 <a href="https://ieglab.com/" target="_blank" rel="noopener">ieglab.com</a></p></section>`;
 // 방문자 분석: Vercel Web Analytics(쿠키 없음, 개인정보 미전송). Vercel 대시보드 → Analytics를 켜야 집계된다.
 const ANALYTICS = '<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>';
 
@@ -141,6 +150,10 @@ const STATIC_CSS = styleMatch[1] + `
 .ieg-search-info { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
 .ieg-search-snip { margin: 6px 0 0; font-size: 15px; line-height: 1.6; color: var(--muted); word-break: keep-all; }
 .ieg-search-out mark { background: rgba(255,179,0,0.38); color: inherit; border-radius: 3px; padding: 0 1px; }
+.ieg-about { margin-top: 36px; padding: 22px 24px; border-radius: 14px; background: var(--parch); }
+.ieg-about .ieg-sub { margin-top: 0; }
+.ieg-about p { margin: 0 0 8px; font-size: 15px; line-height: 1.7; word-break: keep-all; }
+.ieg-about a { text-decoration: underline; text-underline-offset: 3px; }
 .ieg-site-foot, .ieg-pop-in, .ieg-search-out { -webkit-user-select: text; user-select: text; }
 .ieg-site-foot { padding: 40px 0 56px; font-size: 14px; color: var(--muted); }
 .ieg-site-foot .ieg-in { display: grid; gap: 24px; }
@@ -354,8 +367,9 @@ PRESS.forEach((a, i) => {
   const issue = NEWS.find(g => g.slug === ym);
   const title = `${a.t} — ${a.m} | IEG NEWS`;
   const sx = sumOf(a);
-  const desc = sx.status === 'ok' && sx.summary
-    ? `${a.m} ${dateLabel(a.d)} 보도 요약: ${sx.summary}`.slice(0, 300)
+  const lead = bodyOf(a) ? bodyOf(a)[0] : (sx.status === 'ok' ? sx.summary : '');
+  const desc = lead
+    ? `${lead} (${a.m} ${dateLabel(a.d)})`.slice(0, 300)
     : `${a.m} ${dateLabel(a.d)} 보도: ${a.t}. ${ORG.name} 관련 언론 보도를 소개하고 언론사 원문으로 연결합니다.`;
   const li = (b) => `<li><div class="ieg-meta"><span class="ieg-date">${esc(dateLabel(b.d))}</span><span class="ieg-media">${esc(b.m)}</span></div><a href="${pressUrl(b)}">${esc(b.t)}</a></li>`;
   put(`${url.slice(1)}/index.html`, page({
@@ -364,7 +378,7 @@ PRESS.forEach((a, i) => {
       // 이 페이지는 외부 기사 소개 페이지다. 원문 기사의 작성·발행은 해당 언론사(아이지가 발행자인 것처럼 표시하지 않는다).
       { '@type': 'WebPage', '@id': SITE + url, url: SITE + url, name: a.t, inLanguage: 'ko', isPartOf: { '@id': SITE + '/#site' },
         about: { '@id': SITE + '/#org' },
-        ...(sx.status === 'ok' && sx.summary ? { description: sx.summary } : {}),
+        ...(lead ? { description: lead } : {}),
         mainEntity: { '@type': 'NewsArticle', headline: a.t, url: a.u, datePublished: a.d, publisher: { '@type': 'Organization', name: a.m }, ...(a.img ? { image: a.img } : {}) } },
       crumbs([['홈', '/'], ['언론 보도', '/press'], [a.t, url]])
     ],
@@ -382,7 +396,7 @@ ${summaryHtml(a)}
 ${same.length ? `<h2 class="ieg-sub">같은 소식을 다룬 다른 보도</h2><ul class="ieg-links-list">${same.map(li).join('')}</ul>` : ''}
 ${issue ? `<h2 class="ieg-sub">같은 달 소식지</h2><ul class="ieg-links-list"><li><a href="${nlUrl(issue)}">${esc(issue.title)}</a></li></ul>` : ''}
 <h2 class="ieg-sub">다른 보도</h2><ul class="ieg-links-list">${[prev, next].filter(Boolean).map(li).join('')}</ul>
-<h2 class="ieg-sub">${esc(ORG.name)}</h2>
+${ABOUT_HTML}
 <div class="ieg-btns"><a class="ieg-btn" href="${ORG.url}" target="_blank" rel="noopener">회사 홈페이지 ↗</a><a class="ieg-btn" href="https://ieglab.com/" target="_blank" rel="noopener">IEGLAB.COM ↗</a></div>`)
   }));
   urls.push({ loc: url, lastmod: a.d });
@@ -529,6 +543,10 @@ put('llms-full.txt', `# IEG NEWS — 전체 공개 본문
 > ${ORG.name}(영문 브랜드 ${ORG.brand})의 뉴스룸 IEG NEWS(${SITE}/)의 공개 콘텐츠 전체입니다. 공식 홈페이지: ${ORG.url}
 > 소식지는 아이지가 직접 발행한 글이고, 언론 보도는 외부 언론사 기사의 목록과 IEG NEWS가 원문을 읽고 자체 문장으로 정리한 내용입니다(기사 원문과 저작권은 각 언론사).
 
+## 회사 소개
+
+${ABOUT.join('\n\n')}
+
 ${NEWS.map(g => `## ${g.title}
 
 출처: ${SITE}${nlUrl(g)} · 발행: ${ORG.name} · ${g.y}년 ${Number(g.m)}월
@@ -593,6 +611,10 @@ put('llms.txt', `# IEG NEWS
 - 온라인 교육 플랫폼: https://ieglab.com/
 - 언론 보도 페이지는 외부 언론사 기사를 소개하며, 기사 원문과 저작권은 각 언론사에 있습니다.
 
+## 회사 소개
+
+${ABOUT.join('\n\n')}
+
 ## 주요 페이지
 
 - [홈](${SITE}/)
@@ -608,7 +630,7 @@ ${NEWS.map(g => `- [${g.title}](${SITE}${nlUrl(g)}): ${g.pages.flatMap(p => (p.t
 
 ## 언론 보도
 
-${PRESS.map(a => { const x = sumOf(a); return `- [${a.t}](${SITE}${pressUrl(a)}) — ${a.m}, ${a.d} (원문: ${a.u})${x.status === 'ok' && x.summary ? `\n  요약: ${x.summary}` : ''}`; }).join('\n')}
+${PRESS.map(a => { const x = sumOf(a); const l = bodyOf(a) ? bodyOf(a)[0] : (x.status === 'ok' ? x.summary : ''); return `- [${a.t}](${SITE}${pressUrl(a)}) — ${a.m}, ${a.d} (원문: ${a.u})${l ? `\n  ${l}` : ''}`; }).join('\n')}
 `);
 
 put('assets/site.css', STATIC_CSS);

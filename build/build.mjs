@@ -30,7 +30,7 @@ const PER_PAGE = 20;
 const ANALYTICS = '<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>';
 
 // ── 원본 읽기 · 데이터 꺼내기 ──
-const html = fs.readFileSync(SRC, 'utf8');
+const html = fs.readFileSync(SRC, 'utf8').replace(/\r\n/g, '\n');   // 윈도우 줄바꿈(CRLF)이어도 같게 읽는다
 function arrayConst(name) {
   const start = html.indexOf(`const ${name} = [`);
   if (start < 0) throw new Error(`데이터 ${name}를 찾지 못했습니다`);
@@ -41,6 +41,10 @@ function arrayConst(name) {
 const RANK = arrayConst('RANK');
 const ARTICLES = arrayConst('ARTICLES');
 const ISSUES = arrayConst('ISSUES');
+
+// 기사 요약(원문을 읽고 IEG NEWS가 자체 문장으로 쓴 것). 0/press-summaries.json, 키 = 원문 주소
+const SUMS = JSON.parse(fs.readFileSync(path.join(ROOT, '0', 'press-summaries.json'), 'utf8')).items || {};
+const sumOf = (a) => SUMS[a.u] || { status: 'none' };
 
 const rankOf = (m) => { const i = RANK.indexOf(m); return i < 0 ? RANK.length : i; };
 const SORTED = [...ARTICLES].sort((a, b) => a.d === b.d ? rankOf(a.m) - rankOf(b.m) : (a.d < b.d ? 1 : -1));
@@ -108,6 +112,24 @@ const STATIC_CSS = styleMatch[1] + `
 .ieg-nl-card img { width: 100%; max-width: 520px; box-shadow: var(--shadow-photo); background: #fff; }
 .ieg-nl-card span { display: block; margin-top: 12px; font-weight: 600; }
 .ieg-nl-card:hover span { color: var(--red); }
+.ieg-sum { margin: 0 0 18px; }
+.ieg-sum p { margin: 0 0 8px; font-size: 17px; line-height: 1.75; word-break: keep-all; }
+.ieg-sum .ieg-sum-foot { font-size: 13px; line-height: 1.5; color: var(--muted); }
+.ieg-sum.is-none p { padding: 14px 16px; border-radius: 12px; background: var(--parch); font-size: 15px; color: var(--muted); }
+.ieg-pop { width: min(760px, 94vw); max-height: 88vh; padding: 0; border: 0; border-radius: 18px; background: #fff; color: var(--ink); overflow: hidden; }
+.ieg-pop::backdrop, .ieg-lb::backdrop { background: rgba(0,0,0,0.6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.ieg-pop-in { position: relative; max-height: 88vh; overflow-y: auto; padding: clamp(24px, 4vw, 44px); box-sizing: border-box; -webkit-user-select: text; user-select: text; }
+.ieg-pop .ieg-art-img { max-height: 360px; }
+.ieg-pop-x, .ieg-lb-x { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--parch); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
+.ieg-pop-x:hover { background: var(--ink); color: #fff; }
+@media (max-width: 640px) { .ieg-pop { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; } .ieg-pop-in { max-height: 100dvh; } }
+.ieg-lb { width: 100vw; height: 100dvh; max-width: 100vw; max-height: 100dvh; padding: 0; border: 0; background: transparent; }
+.ieg-lb img { position: absolute; inset: 0; margin: auto; max-width: min(920px, 90vw); max-height: 88vh; background: #fff; box-shadow: var(--shadow-photo); }
+.ieg-lb-x { background: rgba(255,255,255,0.9); }
+.ieg-lb-p, .ieg-lb-n { position: absolute; top: 50%; width: 64px; height: 64px; margin-top: -32px; border: 0; border-radius: 50%; background: #fff; color: var(--ink); font-size: 34px; line-height: 1; cursor: pointer; }
+.ieg-lb-p { left: clamp(10px, 2.5vw, 36px); } .ieg-lb-n { right: clamp(10px, 2.5vw, 36px); }
+.ieg-lb-p:hover, .ieg-lb-n:hover { background: var(--red); color: #fff; }
+.ieg-lb-c { position: absolute; left: 0; right: 0; bottom: 14px; margin: 0; text-align: center; font-size: 13px; color: rgba(255,255,255,0.8); }
 .ieg-site-foot { padding: 40px 0 56px; font-size: 14px; color: var(--muted); }
 .ieg-site-foot .ieg-in { display: grid; gap: 24px; }
 @media (min-width: 900px) { .ieg-site-foot .ieg-in { grid-template-columns: 1.4fr 1fr 1fr; } }
@@ -117,6 +139,12 @@ const STATIC_CSS = styleMatch[1] + `
 .ieg-site-foot a { color: var(--muted); } .ieg-site-foot a:hover { color: var(--red); }
 .ieg-site-foot .ieg-copy { grid-column: 1 / -1; font-size: 12px; }
 `;
+
+// 배경(점 물결): 원본 스크립트의 startDotWave 함수를 그대로 가져온다(로고 장면은 없음)
+const waveStart = html.indexOf('function startDotWave(');
+const waveEnd = html.indexOf('\n}\n', waveStart);
+if (waveStart < 0 || waveEnd < 0) throw new Error('배경 함수(startDotWave)를 찾지 못했습니다');
+const WAVE_JS = html.slice(waveStart, waveEnd + 2) + "\n(function(){var c=document.querySelector('.ieg-fx');if(c){try{startDotWave(c);}catch(e){}}})();\n";
 
 // ── 페이지 껍데기 ──
 function headMeta({ title, desc, url, image, type = 'website', ld }) {
@@ -162,7 +190,7 @@ function siteFooter() {
 </footer>`;
 }
 
-function page({ title, desc, url, image, type, ld, active, body }) {
+function page({ title, desc, url, image, type, ld, active, body, extra }) {
   return `<!doctype html>
 <html lang="ko">
 <head>
@@ -173,6 +201,7 @@ ${headMeta({ title, desc, url, image, type, ld })}
 ${ANALYTICS}
 </head>
 <body>
+<canvas class="ieg-fx" aria-hidden="true"></canvas>
 <div class="ieg-wrap">
   <header class="ieg-nav">
     <div class="ieg-in">
@@ -188,9 +217,20 @@ ${body}
   </main>
 ${siteFooter()}
 </div>
+${extra || ''}
+<script src="/assets/wave.js" defer></script>
 </body>
 </html>
 `;
+}
+
+const SUM_LABEL = '기사 요약';
+const SUM_FOOT = (x) => `원문을 직접 읽고 IEG NEWS가 확인한 사실만 정리한 요약입니다(원문 확인 ${x.checked}). 기사 전문은 언론사 원문에서 보세요.`;
+const NO_SUM = '기사 내용을 불러올 수 없습니다. 언론사 원문에서 확인해 주세요.';
+function summaryHtml(a) {
+  const x = sumOf(a);
+  if (x.status === 'ok' && x.summary) return `<section class="ieg-sum" aria-label="${SUM_LABEL}"><h2 class="ieg-sub" style="margin-top:8px">${SUM_LABEL}</h2><p>${esc(x.summary)}</p><p class="ieg-sum-foot">${esc(SUM_FOOT(x))}</p></section>`;
+  return `<section class="ieg-sum is-none"><p>${NO_SUM}</p></section>`;
 }
 
 const panel = (inner, extraCls = '') => `<section class="ieg-tile ieg-page${extraCls}"><div class="ieg-in"><div class="ieg-panel ieg-page-panel">
@@ -202,6 +242,45 @@ const files = new Map();   // 출력 경로 → 내용
 const put = (rel, content) => files.set(rel, content);
 const urls = [];           // 사이트맵: { loc, lastmod }
 
+// ⋯ 팝업 스크립트(목록 페이지). 저장된 요약을 바로 보여 준다(언론사 사이트를 실시간으로 읽지 않는다).
+const POPUP_JS = `(function(){
+  var data = JSON.parse(document.getElementById('ieg-pop-data').textContent), dlg = document.querySelector('.ieg-pop');
+  if (!dlg || typeof dlg.showModal !== 'function') return;   // 팝업을 못 쓰는 브라우저는 기사 페이지로 이동
+  var by = {}; data.forEach(function (x) { by[x.slug] = x; });
+  var last = null;
+  function q(s) { return dlg.querySelector(s); }
+  function open(x, from) {
+    last = from;
+    q('#ieg-pop-t').textContent = x.t;
+    q('.ieg-date').textContent = x.d; q('.ieg-media').textContent = x.m;
+    var im = q('.ieg-art-img'); if (x.img) { im.src = x.img; im.alt = x.m + ' 기사 사진: ' + x.t; im.hidden = false; } else { im.removeAttribute('src'); im.hidden = true; }
+    var box = q('.ieg-pop-sum'); box.innerHTML = '';
+    if (x.sum) {
+      var h = document.createElement('h3'); h.className = 'ieg-sub'; h.style.marginTop = '8px'; h.textContent = '기사 요약';
+      var p = document.createElement('p'); p.textContent = x.sum;
+      var f = document.createElement('p'); f.className = 'ieg-sum-foot'; f.textContent = x.foot;
+      box.className = 'ieg-pop-sum ieg-sum'; box.append(h, p, f);
+    } else {
+      var n = document.createElement('p'); n.textContent = '${NO_SUM}'; box.className = 'ieg-pop-sum ieg-sum is-none'; box.append(n);
+    }
+    q('.ieg-pop-src').href = x.u;
+    q('.ieg-pop-page').href = '/press/' + x.slug;
+    var c = q('.ieg-pop-copy'); c.textContent = '링크 복사';
+    c.onclick = function () { var link = location.origin + '/press/' + x.slug; if (navigator.clipboard) navigator.clipboard.writeText(link).then(function () { c.textContent = '링크를 복사했습니다'; }); };
+    dlg.showModal(); q('.ieg-pop-x').focus();
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('.ieg-dots-link');
+    if (!a) return;
+    var slug = a.getAttribute('href').split('/').pop(), x = by[slug];
+    if (!x) return;
+    e.preventDefault(); e.stopPropagation(); open(x, a);
+  });
+  q('.ieg-pop-x').addEventListener('click', function () { dlg.close(); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });   // 바깥(어두운 곳)을 누르면 닫힘
+  dlg.addEventListener('close', function () { if (last) last.focus(); });             // 닫으면 누른 ⋯로 돌아감(스크롤 그대로)
+})();`;
+
 // 언론 보도 목록(20건씩)
 const pressRow = (a) => `<div class="ieg-row">
   ${a.img ? `<a class="ieg-thumb" href="${esc(a.u)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${esc(a.img)}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>` : ''}
@@ -209,7 +288,7 @@ const pressRow = (a) => `<div class="ieg-row">
     <div class="ieg-meta"><span class="ieg-date">${esc(dateLabel(a.d))}</span><span class="ieg-media">${esc(a.m)}</span>${a.note ? `<span class="ieg-tag">${esc(a.note)}</span>` : ''}</div>
     <a class="ieg-title" href="${esc(a.u)}" target="_blank" rel="noopener">${esc(a.t)}</a>
   </div>
-  <a class="ieg-dots-link" href="${pressUrl(a)}" aria-label="기사 정보 보기: ${esc(a.t)}" title="기사 정보">⋯</a>
+  <a class="ieg-dots-link" href="${pressUrl(a)}" aria-haspopup="dialog" aria-label="기사 정보 보기: ${esc(a.t)}" title="기사 정보">⋯</a>
 </div>`;
 for (let n = 1; n <= PAGE_COUNT; n++) {
   const items = PRESS.slice((n - 1) * PER_PAGE, n * PER_PAGE);
@@ -219,6 +298,21 @@ for (let n = 1; n <= PAGE_COUNT; n++) {
     ${n < PAGE_COUNT ? `<a class="ieg-pg" href="${pressListUrl(n + 1)}" aria-label="다음 페이지">›</a>` : ''}
   </nav>`;
   const url = pressListUrl(n);
+  const popData = items.map(a => { const x = sumOf(a); return { slug: a.slug, t: a.t, m: a.m, d: dateLabel(a.d), u: a.u, img: a.img || '', note: a.note || '',
+    sum: x.status === 'ok' ? (x.summary || '') : '', foot: x.status === 'ok' ? SUM_FOOT(x) : '' }; });
+  const popup = `<dialog class="ieg-pop" aria-labelledby="ieg-pop-t">
+  <div class="ieg-pop-in">
+    <button class="ieg-pop-x" type="button" aria-label="닫기">×</button>
+    <p class="ieg-kicker">언론 보도 · 외부 기사 소개</p>
+    <h2 id="ieg-pop-t" class="ieg-art-h1"></h2>
+    <div class="ieg-meta"><span class="ieg-date"></span><span class="ieg-media"></span></div>
+    <img class="ieg-art-img" alt="" referrerpolicy="no-referrer">
+    <div class="ieg-pop-sum"></div>
+    <div class="ieg-btns"><a class="ieg-btn is-main ieg-pop-src" target="_blank" rel="noopener">언론사 원문 보기 ↗</a><button class="ieg-btn ieg-pop-copy" type="button">링크 복사</button><a class="ieg-btn ieg-pop-page">기사 페이지</a></div>
+  </div>
+</dialog>
+<script type="application/json" id="ieg-pop-data">${JSON.stringify(popData).replace(/</g, '\\u003c')}</script>
+<script>${POPUP_JS}</script>`;
   const title = n > 1 ? `언론 보도 ${n}쪽 | IEG NEWS` : '언론 보도 | IEG NEWS — 아이지(IEG) 언론 보도 모음';
   const desc = `${ORG.name} 관련 언론 보도 ${PRESS.length}건을 보도일 순으로 모았습니다. ${n}쪽: ${items[0].d} ~ ${items[items.length - 1].d}.`;
   put(`${url.slice(1)}/index.html`, page({
@@ -230,7 +324,8 @@ for (let n = 1; n <= PAGE_COUNT; n++) {
     ],
     body: panel(`<div class="ieg-sec-head"><h1>언론 보도</h1><p class="ieg-note">제목을 누르면 언론사 원문, ⋯ 를 누르면 기사 정보</p></div>
 <div class="ieg-list">${items.map(pressRow).join('\n')}</div>
-${pager}`, ' ieg-press-page')
+${pager}`, ' ieg-press-page'),
+    extra: popup
   }));
   urls.push({ loc: url, lastmod: items[0].d });
 }
@@ -243,7 +338,10 @@ PRESS.forEach((a, i) => {
   const ym = a.d.slice(0, 7);
   const issue = NEWS.find(g => g.slug === ym);
   const title = `${a.t} — ${a.m} | IEG NEWS`;
-  const desc = `${a.m} ${dateLabel(a.d)} 보도: ${a.t}. ${ORG.name} 관련 언론 보도를 소개하고 언론사 원문으로 연결합니다.`;
+  const sx = sumOf(a);
+  const desc = sx.status === 'ok' && sx.summary
+    ? `${a.m} ${dateLabel(a.d)} 보도 요약: ${sx.summary}`.slice(0, 300)
+    : `${a.m} ${dateLabel(a.d)} 보도: ${a.t}. ${ORG.name} 관련 언론 보도를 소개하고 언론사 원문으로 연결합니다.`;
   const li = (b) => `<li><div class="ieg-meta"><span class="ieg-date">${esc(dateLabel(b.d))}</span><span class="ieg-media">${esc(b.m)}</span></div><a href="${pressUrl(b)}">${esc(b.t)}</a></li>`;
   put(`${url.slice(1)}/index.html`, page({
     title, desc, url, image: a.img, type: 'article', active: 'press',
@@ -251,6 +349,7 @@ PRESS.forEach((a, i) => {
       // 이 페이지는 외부 기사 소개 페이지다. 원문 기사의 작성·발행은 해당 언론사(아이지가 발행자인 것처럼 표시하지 않는다).
       { '@type': 'WebPage', '@id': SITE + url, url: SITE + url, name: a.t, inLanguage: 'ko', isPartOf: { '@id': SITE + '/#site' },
         about: { '@id': SITE + '/#org' },
+        ...(sx.status === 'ok' && sx.summary ? { description: sx.summary } : {}),
         mainEntity: { '@type': 'NewsArticle', headline: a.t, url: a.u, datePublished: a.d, publisher: { '@type': 'Organization', name: a.m }, ...(a.img ? { image: a.img } : {}) } },
       crumbs([['홈', '/'], ['언론 보도', '/press'], [a.t, url]])
     ],
@@ -259,6 +358,7 @@ PRESS.forEach((a, i) => {
 <h1 class="ieg-art-h1">${esc(a.t)}</h1>
 <div class="ieg-meta"><span class="ieg-date">${esc(dateLabel(a.d))}</span><span class="ieg-media">${esc(a.m)}</span>${a.note ? `<span class="ieg-tag">${esc(a.note)}</span>` : ''}</div>
 ${a.img ? `<img class="ieg-art-img" src="${esc(a.img)}" alt="${esc(a.m)} 기사 사진: ${esc(a.t)}" referrerpolicy="no-referrer">` : ''}
+${summaryHtml(a)}
 <p class="ieg-art-note">이 페이지는 <b>${esc(a.m)}</b>에 ${esc(dateLabel(a.d))} 보도된 기사를 소개합니다. 기사 본문과 사진의 저작권은 ${esc(a.m)}에 있으며, 전문은 언론사 원문에서 볼 수 있습니다.</p>
 <div class="ieg-btns">
   <a class="ieg-btn is-main" href="${esc(a.u)}" target="_blank" rel="noopener">언론사 원문 보기 ↗</a>
@@ -273,6 +373,20 @@ ${issue ? `<h2 class="ieg-sub">같은 달 소식지</h2><ul class="ieg-links-lis
   }));
   urls.push({ loc: url, lastmod: a.d });
 });
+
+// 소식지 지면 확대 보기 스크립트
+const LIGHTBOX_JS = `(function(){
+  var dlg = document.querySelector('.ieg-lb'); if (!dlg || typeof dlg.showModal !== 'function') return;
+  var links = [].slice.call(document.querySelectorAll('.ieg-zoom-link')), im = dlg.querySelector('img'), cap = dlg.querySelector('.ieg-lb-c'), i = 0;
+  function show(k) { i = (k + links.length) % links.length; var a = links[i], s = a.querySelector('img'); im.src = a.href; im.alt = s.alt; cap.textContent = (i + 1) + ' / ' + links.length + '면'; }
+  links.forEach(function (a, k) { a.addEventListener('click', function (e) { e.preventDefault(); show(k); dlg.showModal(); }); });
+  dlg.querySelector('.ieg-lb-x').onclick = function () { dlg.close(); };
+  dlg.querySelector('.ieg-lb-p').onclick = function (e) { e.stopPropagation(); show(i - 1); };
+  dlg.querySelector('.ieg-lb-n').onclick = function (e) { e.stopPropagation(); show(i + 1); };
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') show(i + 1); if (e.key === 'ArrowLeft') show(i - 1); });
+  if (links.length < 2) { dlg.querySelector('.ieg-lb-p').hidden = true; dlg.querySelector('.ieg-lb-n').hidden = true; }
+})();`;
 
 // 소식지 목록 · 한 호
 const firstImg = (g) => g.pages[0] && g.pages[0].src;
@@ -306,11 +420,13 @@ NEWS.forEach((g, i) => {
         image: g.pages.map(p => abs(p.src)), about: heads },
       crumbs([['홈', '/'], ['소식지', '/newsletter'], [g.title, url]])
     ],
+    extra: `<dialog class="ieg-lb" aria-label="지면 크게 보기"><img alt=""><button class="ieg-lb-x" type="button" aria-label="닫기">×</button><button class="ieg-lb-p" type="button" aria-label="이전 면">‹</button><button class="ieg-lb-n" type="button" aria-label="다음 면">›</button><p class="ieg-lb-c"></p></dialog>
+<script>${LIGHTBOX_JS}</script>`,
     body: panel(`<p class="ieg-crumb"><a href="/">홈</a> › <a href="/newsletter">소식지</a></p>
 <h1 class="ieg-art-h1">${esc(g.title)}</h1>
 <p class="ieg-kicker">${esc(ORG.name)} 발행 · ${esc(g.y)}년 ${Number(g.m)}월 · ${g.pages.length}면 — 지면 아래에 지면 글을 옮겨 적었습니다.</p>
 ${g.pages.map((p, pi) => `<section class="ieg-nl-page" aria-label="${pi + 1}면">
-  <a href="${esc(abs(p.src))}" target="_blank" rel="noopener"><img src="${esc(abs(p.src))}" alt="${esc(pageAlt(g, p, pi))}" loading="${pi ? 'lazy' : 'eager'}"></a>
+  <a class="ieg-zoom-link" href="${esc(abs(p.src))}" target="_blank" rel="noopener" data-i="${pi}"><img src="${esc(abs(p.src))}" alt="${esc(pageAlt(g, p, pi))}" loading="${pi ? 'lazy' : 'eager'}"></a>
   <div class="ieg-nl-text">${(p.text || []).map(x => `<h2>${esc(x.h)}</h2>${(x.p || []).map(t => `<p>${esc(t)}</p>`).join('')}`).join('\n')}</div>
 </section>`).join('\n')}
 <h2 class="ieg-sub">다른 호</h2>
@@ -386,10 +502,11 @@ ${NEWS.map(g => `- [${g.title}](${SITE}${nlUrl(g)}): ${g.pages.flatMap(p => (p.t
 
 ## 언론 보도
 
-${PRESS.map(a => `- [${a.t}](${SITE}${pressUrl(a)}) — ${a.m}, ${a.d} (원문: ${a.u})`).join('\n')}
+${PRESS.map(a => { const x = sumOf(a); return `- [${a.t}](${SITE}${pressUrl(a)}) — ${a.m}, ${a.d} (원문: ${a.u})${x.status === 'ok' && x.summary ? `\n  요약: ${x.summary}` : ''}`; }).join('\n')}
 `);
 
 put('assets/site.css', STATIC_CSS);
+put('assets/wave.js', WAVE_JS);
 
 // ── 점검: 빌드한 페이지에 템플릿 자리({{ … }})가 남아 있으면 실패 ──
 for (const [rel, content] of files) {

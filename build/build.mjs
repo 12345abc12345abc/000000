@@ -26,6 +26,8 @@ const OUT = path.join(ROOT, 'dist');
 const SITE = 'https://iegnews.vercel.app';
 const ORG = { name: '주식회사 아이지(IEG)', brand: 'IEG', url: 'https://www.ieg.kr/' };
 const PER_PAGE = 20;
+// 방문자 분석: Vercel Web Analytics(쿠키 없음, 개인정보 미전송). Vercel 대시보드 → Analytics를 켜야 집계된다.
+const ANALYTICS = '<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script><script defer src="/_vercel/insights/script.js"></script>';
 
 // ── 원본 읽기 · 데이터 꺼내기 ──
 const html = fs.readFileSync(SRC, 'utf8');
@@ -168,6 +170,7 @@ function page({ title, desc, url, image, type, ld, active, body }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 ${headMeta({ title, desc, url, image, type, ld })}
 <link rel="stylesheet" href="/assets/site.css">
+${ANALYTICS}
 </head>
 <body>
 <div class="ieg-wrap">
@@ -339,6 +342,7 @@ home = home.replace('<title>IEG NEWS</title>', headMeta({
   ld: [{ '@type': 'WebPage', '@id': SITE + '/', url: SITE + '/', name: 'IEG NEWS', inLanguage: 'ko', isPartOf: { '@id': SITE + '/#site' }, about: { '@id': SITE + '/#org' } }]
 }));
 if (!home.includes('rel="canonical"')) throw new Error('홈: <title>을 찾지 못해 메타데이터를 넣지 못했습니다');
+home = home.replace('</head>', ANALYTICS + '\n</head>');
 home = home.replace('</x-dc>', '</x-dc>\n<style>' + STATIC_CSS.slice(STATIC_CSS.indexOf('.ieg-site-foot {')) + '</style>\n' + siteFooter());
 put('index.html', home);
 

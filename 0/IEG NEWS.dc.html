@@ -108,7 +108,16 @@
   .ieg-mark a { color: var(--red); }
   .ieg-mark span { color: var(--ink); }
   /* 두 구역 바로가기는 항상 같은 크기. 지금 보고 있는 구역은 짙은 알약으로 채운다. */
-  .ieg-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: min(236px, 52vw); }
+  .ieg-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: min(236px, 46vw); }
+  /* 검색 버튼: 바로가기 왼쪽의 돋보기 원. 제호는 왼쪽에 붙이고 검색·바로가기는 오른쪽에 모은다. */
+  .ieg-nav .ieg-mark { margin-right: auto; }
+  .ieg-search-btn {
+    flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%;
+    color: var(--ink); transition: background .25s var(--ease), color .25s var(--ease);
+  }
+  .ieg-search-btn svg { width: 22px; height: 22px; }
+  .ieg-search-btn:hover { background: rgba(0,0,0,0.05); color: var(--red); }
+  .ieg-search-btn.is-on { background: var(--ink); color: #FFFFFF; }
   .ieg-link {
     display: flex; align-items: center; justify-content: center; height: 38px; border-radius: 999px;
     font-size: 15px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink);
@@ -623,6 +632,8 @@
   <header class="ieg-nav">
     <div class="ieg-in">
       <h1 class="ieg-mark"><a href="/" onClick="{{ markClick }}">IEG<span> NEWS</span></a></h1>
+      <!-- 검색(소식지·언론 보도): 배포본의 /search 페이지(build/build.mjs) -->
+      <a class="ieg-search-btn" href="/search" aria-label="소식지·언론 보도 검색" title="검색"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></a>
       <nav class="ieg-links" aria-label="페이지">
         <a class="{{ linkNlClass }}" href="/newsletter">소식지</a>
         <a class="{{ linkPressClass }}" href="/press">언론 보도</a>

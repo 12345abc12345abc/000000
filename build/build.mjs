@@ -130,6 +130,13 @@ const STATIC_CSS = styleMatch[1] + `
 .ieg-lb-p { left: clamp(10px, 2.5vw, 36px); } .ieg-lb-n { right: clamp(10px, 2.5vw, 36px); }
 .ieg-lb-p:hover, .ieg-lb-n:hover { background: var(--red); color: #fff; }
 .ieg-lb-c { position: absolute; left: 0; right: 0; bottom: 14px; margin: 0; text-align: center; font-size: 13px; color: rgba(255,255,255,0.8); }
+.ieg-search-form { display: flex; gap: 8px; margin: 0 0 14px; }
+.ieg-search-form input { flex: 1 1 auto; min-width: 0; height: 52px; padding: 0 18px; border: 1px solid rgba(0,0,0,0.16); border-radius: 999px; font: inherit; font-size: 17px; background: #fff; color: var(--ink); outline: none; -webkit-user-select: text; user-select: text; }
+.ieg-search-form input:focus { border-color: var(--ink); }
+.ieg-search-form .ieg-btn { height: 52px; padding: 0 26px; }
+.ieg-search-info { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+.ieg-search-snip { margin: 6px 0 0; font-size: 15px; line-height: 1.6; color: var(--muted); word-break: keep-all; }
+.ieg-search-out mark { background: rgba(255,179,0,0.38); color: inherit; border-radius: 3px; padding: 0 1px; }
 .ieg-site-foot { padding: 40px 0 56px; font-size: 14px; color: var(--muted); }
 .ieg-site-foot .ieg-in { display: grid; gap: 24px; }
 @media (min-width: 900px) { .ieg-site-foot .ieg-in { grid-template-columns: 1.4fr 1fr 1fr; } }
@@ -205,7 +212,8 @@ ${ANALYTICS}
 <div class="ieg-wrap">
   <header class="ieg-nav">
     <div class="ieg-in">
-      <p class="ieg-mark" style="margin:0"><a href="/">IEG<span> NEWS</span></a></p>
+      <p class="ieg-mark"><a href="/">IEG<span> NEWS</span></a></p>
+      <a class="ieg-search-btn${active === 'search' ? ' is-on' : ''}" href="/search" aria-label="소식지·언론 보도 검색" title="검색"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></a>
       <nav class="ieg-links" aria-label="페이지">
         <a class="ieg-link${active === 'newsletter' ? ' is-on' : ''}" href="/newsletter">소식지</a>
         <a class="ieg-link${active === 'press' ? ' is-on' : ''}" href="/press">언론 보도</a>
@@ -436,6 +444,96 @@ ${g.pages.map((p, pi) => `<section class="ieg-nl-page" aria-label="${pi + 1}면"
   urls.push({ loc: url, lastmod: g.slug });
 });
 
+// ── 검색: 소식지 본문(기사 단위)과 언론 보도(제목·언론사·요약)를 한 색인으로. 페이지에서 바로 찾는다(서버 없음) ──
+const INDEX = [];
+NEWS.forEach(g => g.pages.forEach((p, pi) => (p.text || []).forEach(x => INDEX.push({
+  k: 'n', t: x.h, d: `${g.y}. ${g.m}`, m: g.title + ` ${pi + 1}면`, url: nlUrl(g), x: (x.p || []).join(' ')
+}))));
+PRESS.forEach(a => { const sx = sumOf(a); INDEX.push({
+  k: 'p', t: a.t, d: dateLabel(a.d), m: a.m, url: pressUrl(a), src: a.u, x: sx.status === 'ok' ? (sx.summary || '') : ''
+}); });
+put('search-index.json', JSON.stringify(INDEX));
+const SEARCH_JS = String.raw`(function(){
+  var form = document.querySelector('.ieg-search-form'), input = form.querySelector('input'), out = document.querySelector('.ieg-search-out'), info = document.querySelector('.ieg-search-info');
+  var data = null, timer = 0;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function norm(s) { return String(s || '').toLowerCase(); }
+  // 검색어를 띄어쓰기로 나눠 모두 들어 있는 항목만(띄어쓰기를 무시하고도 비교한다: '스마트 팩토리' = '스마트팩토리')
+  function hit(item, terms) {
+    var hay = norm(item.t + ' ' + item.m + ' ' + item.d + ' ' + item.x), hay2 = hay.replace(/\s+/g, '');
+    for (var i = 0; i < terms.length; i++) if (hay.indexOf(terms[i]) < 0 && hay2.indexOf(terms[i]) < 0) return false;
+    return true;
+  }
+  function score(item, terms) { var t = norm(item.t), s = 0; terms.forEach(function (w) { if (t.indexOf(w) >= 0) s += 10; }); return s; }
+  function mark(text, terms) {
+    var h = esc(text);
+    terms.forEach(function (w) { if (!w) return; var re = new RegExp(w.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&'), 'gi'); h = h.replace(re, function (m) { return '<mark>' + m + '</mark>'; }); });
+    return h;
+  }
+  function snippet(text, terms) {
+    if (!text) return '';
+    var low = norm(text), at = -1;
+    for (var i = 0; i < terms.length && at < 0; i++) at = low.indexOf(terms[i]);
+    var from = Math.max(0, at - 40), s = text.slice(from, from + 150);
+    return (from > 0 ? '… ' : '') + s + (from + 150 < text.length ? ' …' : '');
+  }
+  function row(item, terms) {
+    return '<div class="ieg-row"><div style="flex:1 1 auto;min-width:0">'
+      + '<div class="ieg-meta"><span class="ieg-tag">' + (item.k === 'n' ? '소식지' : '언론 보도') + '</span><span class="ieg-date">' + esc(item.d) + '</span><span class="ieg-media">' + esc(item.m) + '</span></div>'
+      + '<a class="ieg-title" href="' + item.url + '">' + mark(item.t, terms) + '</a>'
+      + (item.x ? '<p class="ieg-search-snip">' + mark(snippet(item.x, terms), terms) + '</p>' : '')
+      + '</div></div>';
+  }
+  function run() {
+    var q = input.value.trim(), terms = norm(q).split(/\s+/).filter(Boolean);
+    var url = q ? '/search?q=' + encodeURIComponent(q) : '/search';
+    if (location.pathname + location.search !== url) history.replaceState(null, '', url);
+    if (!terms.length) { info.textContent = '소식지 본문과 언론 보도(제목·언론사·요약)에서 찾습니다. 예: 반도체, DX Labeler, 베트남'; out.innerHTML = ''; return; }
+    var res = data.filter(function (it) { return hit(it, terms); }).sort(function (a, b) { return score(b, terms) - score(a, terms); });
+    var n = res.filter(function (r) { return r.k === 'n'; }), p = res.filter(function (r) { return r.k === 'p'; });
+    info.textContent = '“' + q + '” 검색 결과 ' + res.length + '건 (소식지 ' + n.length + ' · 언론 보도 ' + p.length + ')';
+    out.innerHTML = (n.length ? '<h2 class="ieg-sub">소식지</h2><div class="ieg-list">' + n.map(function (r) { return row(r, terms); }).join('') + '</div>' : '')
+      + (p.length ? '<h2 class="ieg-sub">언론 보도</h2><div class="ieg-list">' + p.map(function (r) { return row(r, terms); }).join('') + '</div>' : '')
+      + (res.length ? '' : '<p class="ieg-sum is-none"><span style="display:block;padding:14px 16px;border-radius:12px;background:var(--parch);color:var(--muted)">찾는 내용이 없습니다. 다른 말로 찾아보세요.</span></p>');
+  }
+  form.addEventListener('submit', function (e) { e.preventDefault(); run(); });
+  input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 150); });
+  var q0 = new URLSearchParams(location.search).get('q'); if (q0) input.value = q0;
+  info.textContent = '불러오는 중…';
+  fetch('/search-index.json').then(function (r) { return r.json(); }).then(function (d) { data = d; run(); if (!q0) input.focus(); })
+    .catch(function () { info.textContent = '검색 자료를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.'; });
+})();`;
+put('search/index.html', page({
+  title: '검색 | IEG NEWS — 소식지 · 언론 보도', desc: `${ORG.name} 소식지와 언론 보도를 검색합니다.`, url: '/search', active: 'search',
+  ld: [{ '@type': 'SearchResultsPage', '@id': SITE + '/search', url: SITE + '/search', name: 'IEG NEWS 검색', inLanguage: 'ko', isPartOf: { '@id': SITE + '/#site' } }],
+  body: panel(`<div class="ieg-sec-head"><h1>검색</h1><p class="ieg-note">소식지 · 언론 보도</p></div>
+<form class="ieg-search-form" action="/search" method="get" role="search">
+  <input type="search" name="q" placeholder="찾을 말을 넣으세요 (예: 반도체, DX Labeler, 베트남)" aria-label="검색어" autocomplete="off">
+  <button class="ieg-btn is-main" type="submit">검색</button>
+</form>
+<p class="ieg-search-info" aria-live="polite"></p>
+<div class="ieg-search-out"></div>
+<noscript><p>검색은 자바스크립트가 필요합니다. <a href="/press">언론 보도 목록</a> · <a href="/newsletter">소식지 목록</a>에서 찾아보세요.</p></noscript>`),
+  extra: `<script>${SEARCH_JS}</script>`
+}));
+
+// llms-full.txt: AI가 한 번에 읽을 수 있는 전체 공개 본문(소식지 지면 글 전부 + 언론 보도 목록·요약). 언론사 원문 전문은 넣지 않는다.
+put('llms-full.txt', `# IEG NEWS — 전체 공개 본문
+
+> ${ORG.name}(영문 브랜드 ${ORG.brand})의 뉴스룸 IEG NEWS(${SITE}/)의 공개 콘텐츠 전체입니다. 공식 홈페이지: ${ORG.url}
+> 소식지는 아이지가 직접 발행한 글이고, 언론 보도는 외부 언론사 기사의 목록과 IEG NEWS가 원문을 읽고 쓴 요약입니다(기사 원문과 저작권은 각 언론사).
+
+${NEWS.map(g => `## ${g.title}
+
+출처: ${SITE}${nlUrl(g)} · 발행: ${ORG.name} · ${g.y}년 ${Number(g.m)}월
+
+${g.pages.map(p => (p.text || []).map(x => `### ${x.h}\n\n${(x.p || []).join('\n\n')}`).join('\n\n')).join('\n\n')}`).join('\n\n')}
+
+## 언론 보도
+
+${PRESS.map(a => { const x = sumOf(a); return `### ${a.t}\n\n- 언론사: ${a.m}\n- 보도일: ${a.d}\n- 원문: ${a.u}\n- IEG NEWS 페이지: ${SITE}${pressUrl(a)}${x.status === 'ok' && x.summary ? `\n- 요약(IEG NEWS 작성): ${x.summary}` : ''}`; }).join('\n\n')}
+`);
+
 // 404
 put('404.html', page({
   title: '페이지를 찾을 수 없습니다 | IEG NEWS', desc: '요청하신 페이지가 없습니다.', url: '/404',
@@ -495,6 +593,8 @@ put('llms.txt', `# IEG NEWS
 - [언론 보도 목록](${SITE}/press): ${PRESS.length}건
 - [소식지 목록](${SITE}/newsletter): ${NEWS.length}개 호
 - [사이트맵](${SITE}/sitemap.xml)
+- [전체 공개 본문(llms-full.txt)](${SITE}/llms-full.txt): 소식지 지면 글 전부와 언론 보도 목록·요약
+- [검색](${SITE}/search): 소식지·언론 보도 검색
 
 ## 소식지
 

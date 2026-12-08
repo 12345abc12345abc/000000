@@ -211,7 +211,7 @@
 
 - Vercel 빌드는 `node build/build.mjs`. 이 파일(IEG NEWS.dc.html)의 RANK·ARTICLES·ISSUES를 그대로 읽어 실제 HTML을 만든다:
   `/press`(20건씩, `/press/2`…), `/press/<보도일-원문해시6>`(기사 소개), `/newsletter`, `/newsletter/<YYYY-MM>`(지면 + 옮겨 적은 본문),
-  `robots.txt`, `sitemap.xml`, `llms.txt`, `404.html`. 홈(`/`)은 기존 화면 그대로에 lang·메타·JSON-LD와 아래 바로가기(실제 링크)를 붙인다.
+  `robots.txt`, `sitemap.xml`, `llms.txt`, `404.html`. 홈(`/`)은 기존 화면 그대로에 lang·메타·JSON-LD만 붙인다(아래 바로가기는 배경 뒤에 글씨가 비쳐 보여 빼달라는 요청으로 홈에는 두지 않는다. 다른 페이지에는 있다).
 - **기사·소식지는 여전히 이 파일에만 추가하면 된다.** 다음 배포 때 개별 페이지·사이트맵·llms.txt가 같이 갱신된다.
   기사 주소는 보도일+원문 주소 해시라 제목을 고쳐도 안 바뀐다(원문 주소를 바꾸면 주소도 바뀐다).
 - 메뉴·더보기 링크는 `/press`·`/newsletter`(해시 아님). 옛 `#/press` 주소는 홈 머리 스크립트가 새 주소로 옮긴다.

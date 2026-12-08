@@ -581,7 +581,7 @@ home = home.replace('<title>IEG NEWS</title>', headMeta({
 }));
 if (!home.includes('rel="canonical"')) throw new Error('홈: <title>을 찾지 못해 메타데이터를 넣지 못했습니다');
 home = home.replace('</head>', ANALYTICS + '\n</head>');
-home = home.replace('</x-dc>', '</x-dc>\n<style>' + STATIC_CSS.slice(STATIC_CSS.indexOf('.ieg-site-foot {')) + '</style>\n' + siteFooter());
+// 홈에는 아래 바로가기(siteFooter)를 붙이지 않는다 — 배경 물결 뒤에 글씨가 비쳐 보였다(사용자 요청으로 뺌, 2026-12-08).
 put('index.html', home);
 
 // robots.txt — 공개 콘텐츠는 검색엔진·AI 검색 크롤러 모두 허용. (AI 학습용 크롤러 정책은 회사 결정 후 여기서 정한다)

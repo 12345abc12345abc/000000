@@ -19,6 +19,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { buildGuide } from './guide.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, '0', 'IEG NEWS.dc.html');
@@ -154,6 +155,12 @@ const STATIC_CSS = styleMatch[1] + `
 .ieg-about .ieg-sub { margin-top: 0; }
 .ieg-about p { margin: 0 0 8px; font-size: 15px; line-height: 1.7; word-break: keep-all; }
 .ieg-about a { text-decoration: underline; text-underline-offset: 3px; }
+.ieg-guide h2 { margin: 34px 0 12px; font-size: 20px; line-height: 1.4; word-break: keep-all; }
+.ieg-guide h3 { margin: 22px 0 8px; font-size: 16px; line-height: 1.5; word-break: keep-all; }
+.ieg-guide p { margin: 0 0 10px; font-size: 15px; line-height: 1.75; word-break: keep-all; overflow-wrap: anywhere; }
+.ieg-guide .ieg-faq { margin: 14px 0; }
+.ieg-guide .ieg-faq-q { margin: 0 0 4px; font-size: 15px; }
+.ieg-guide-en { margin-top: 48px; padding-top: 24px; border-top: 1px solid currentColor; }
 .ieg-site-foot, .ieg-pop-in, .ieg-search-out { -webkit-user-select: text; user-select: text; }
 .ieg-site-foot { padding: 40px 0 56px; font-size: 14px; color: var(--muted); }
 .ieg-site-foot .ieg-in { display: grid; gap: 24px; }
@@ -539,6 +546,42 @@ put('search/index.html', page({
   extra: `<script>${SEARCH_JS}</script>`
 }));
 
+// /guide: 홈 숨긴 버튼 글(0/0.txt)을 경쟁사 이름만 빼고 그대로 공개하는 페이지.
+// 누구나 열면 그대로 보이는 일반 페이지다(숨김 글 아님). 메뉴·홈에는 링크하지 않고 사이트맵·llms.txt로만 알린다.
+const GUIDE_SRC = path.join(ROOT, '0', '0.txt');
+const GUIDE = buildGuide(fs.readFileSync(GUIDE_SRC, 'utf8'));
+const GUIDE_NAME = '아이지(IEG) 기술교육 가이드 · 자주 묻는 질문';
+const GUIDE_DESC = '아이지(IEG)의 스마트팩토리·PLC·로봇·반도체·디지털 트윈·피지컬 AI 교육장비와 IEGLAB·OPEN LAB, DX Labeler에 대한 소개와 자주 묻는 질문을 정리했습니다.';
+const GUIDE_LAST = fs.statSync(GUIDE_SRC).mtime.toISOString().slice(0, 10);
+{
+  const tag = { h1: 'h2', h2: 'h2', h3: 'h3', h4: 'h3' };
+  let body = '<div lang="ko">\n', inEn = false;
+  for (let i = 0; i < GUIDE.blocks.length; i++) {
+    const b = GUIDE.blocks[i];
+    if (b.en && !inEn) { body += '</div>\n<div lang="en" class="ieg-guide-en">\n'; inEn = true; }
+    const t = esc(b.text);
+    if (b.kind === 'q') {
+      const a = GUIDE.blocks[i + 1] && GUIDE.blocks[i + 1].kind === 'a' ? GUIDE.blocks[++i] : null;
+      body += `<div class="ieg-faq"><h3 class="ieg-faq-q">Q. ${t}</h3>${a ? `<p class="ieg-faq-a">A. ${esc(a.text)}</p>` : ''}</div>\n`;
+    } else if (b.kind === 'a') body += `<p class="ieg-faq-a">A. ${t}</p>\n`;
+    else if (b.kind === 'p') body += `<p>${t.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')}</p>\n`;
+    else body += `<${tag[b.kind]}>${t}</${tag[b.kind]}>\n`;
+  }
+  body += '</div>\n';
+  const qs = new Set();
+  const faqLd = GUIDE.faqs.filter(f => !qs.has(f.q) && qs.add(f.q)).map(f => ({ '@type': 'Question', name: f.q, inLanguage: f.en ? 'en' : 'ko', acceptedAnswer: { '@type': 'Answer', text: f.a } }));
+  put('guide/index.html', page({
+    title: `${GUIDE_NAME} | IEG NEWS`, desc: GUIDE_DESC, url: '/guide',
+    ld: [{ '@type': 'FAQPage', '@id': SITE + '/guide', url: SITE + '/guide', name: GUIDE_NAME, inLanguage: 'ko', isPartOf: { '@id': SITE + '/#site' }, about: { '@id': SITE + '/#org' }, publisher: { '@id': SITE + '/#org' }, dateModified: GUIDE_LAST, mainEntity: faqLd }],
+    body: panel(`<div class="ieg-sec-head"><h1>${esc(GUIDE_NAME)}</h1><p class="ieg-note">${esc(ORG.name)}</p></div>
+<div class="ieg-guide">
+${body}</div>
+<div class="ieg-btns"><a class="ieg-btn" href="${ORG.url}" target="_blank" rel="noopener">회사 홈페이지 ↗</a><a class="ieg-btn" href="https://ieglab.com/" target="_blank" rel="noopener">IEGLAB.COM ↗</a></div>`)
+  }));
+  urls.push({ loc: '/guide', lastmod: GUIDE_LAST });
+}
+const GUIDE_TEXT = GUIDE.blocks.map(b => b.kind === 'q' ? `Q. ${b.text}` : b.kind === 'a' ? `A. ${b.text}` : b.kind === 'p' ? b.text : `### ${b.text}`).join('\n\n');
+
 // llms-full.txt: AI가 한 번에 읽을 수 있는 전체 공개 본문(소식지 지면 글 전부 + 언론 보도 목록·요약). 언론사 원문 전문은 넣지 않는다.
 put('llms-full.txt', `# IEG NEWS — 전체 공개 본문
 
@@ -554,6 +597,12 @@ ${NEWS.map(g => `## ${g.title}
 출처: ${SITE}${nlUrl(g)} · 발행: ${ORG.name} · ${g.y}년 ${Number(g.m)}월
 
 ${g.pages.map(p => (p.text || []).map(x => `### ${x.h}\n\n${(x.p || []).join('\n\n')}`).join('\n\n')).join('\n\n')}`).join('\n\n')}
+
+## ${GUIDE_NAME}
+
+출처: ${SITE}/guide · 작성: ${ORG.name}
+
+${GUIDE_TEXT}
 
 ## 언론 보도
 
@@ -678,6 +727,7 @@ ${ABOUT.join('\n\n')}
 - [사이트맵](${SITE}/sitemap.xml)
 - [전체 공개 본문(llms-full.txt)](${SITE}/llms-full.txt): 소식지 지면 글 전부와 언론 보도 목록·요약
 - [검색](${SITE}/search): 소식지·언론 보도 검색
+- [${GUIDE_NAME}](${SITE}/guide): 교육장비·IEGLAB·OPEN LAB·DX Labeler 소개와 자주 묻는 질문(${GUIDE.faqs.length}문항)
 
 ## 소식지
 

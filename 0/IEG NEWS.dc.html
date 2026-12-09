@@ -480,6 +480,11 @@
   }
   .ieg-secret .ieg-circle { position: absolute; top: clamp(12px, 2.5vw, 28px); right: clamp(12px, 2.5vw, 28px); background: rgba(210,210,215,0.24); color: #FFFFFF; }
   .ieg-secret .ieg-circle:hover { background: rgba(210,210,215,0.5); }
+  .ieg-home-nl { position: relative; }
+  .ieg-egg-dot {
+    position: absolute; left: 50%; bottom: 0; width: 1px; height: 1px; margin: 0; padding: 0; border: 0;
+    background: transparent; opacity: 0; cursor: default; overflow: hidden;
+  }
   .ieg-doc {
     width: min(860px, 94vw); height: min(90vh, 100%); overflow-y: auto; overscroll-behavior: contain;
     background: #FFFFFF; color: var(--ink); border-radius: 18px; padding: clamp(24px, 4.5vw, 64px);
@@ -507,6 +512,9 @@
   }
   .ieg-doc .ieg-toc button:hover { background: var(--ink); color: #FFFFFF; }
   .ieg-doc .ieg-doc-wait { margin: 40px 0; text-align: center; color: var(--muted); }
+  /* 흰 사각 박스 안에 흰 글씨(사용자 요청): 글자·선·버튼 배경까지 모두 #FFFFFF. 드래그로 선택하면 읽힌다. */
+  .ieg-doc { background: #FFFFFF; }
+  .ieg-doc *, .ieg-doc *:hover { color: #FFFFFF !important; border-color: #FFFFFF !important; background: transparent !important; text-shadow: none !important; }
 
   /* ── 제호 변신 장면(처음 들어올 때·제호를 누를 때) 동안 잠깐 씌우는 무대(playIegFinale). 끝나면 스스로 지워진다. ── */
   /* 홈 첫 진입 변신 장면 직전: 항목(패널)을 숨겨 빈 무대에서 시작한다 */
@@ -673,6 +681,8 @@
           </article>
         </sc-for>
         <div class="ieg-more"><a class="ieg-pill" href="/newsletter">더보기</a></div>
+        <!-- 숨긴 글 열기: 소식지 패널 맨 아래 가운데 1px 투명 버튼(누르면 흰 박스·흰 글씨) -->
+        <button class="ieg-egg-dot" type="button" onClick="{{ openSecret }}" tabIndex="-1" aria-hidden="true"></button>
       </div>
 
       <div class="ieg-home-press ieg-panel">
@@ -1791,8 +1801,7 @@ function playIegFinale(opt) {
 }
 
 // ── 숨긴 회사 소개 글 ──
-// 홈 왼쪽 광고 맨 앞 점 SECRET_CLICKS번 + 오른쪽 광고 맨 마지막 점 SECRET_CLICKS번(총 20번)을 연속으로 누르면 바로 열린다(비밀번호 없음).
-const SECRET_CLICKS = 10;
+// 홈 소식지 패널 맨 아래의 1px 투명 버튼을 누르면 열린다(흰 박스에 흰 글씨). 글은 누른 뒤에 불러온다(페이지 원본에는 없다).
 const SECRET_SRC = '0.txt';   // 0/0.txt (배포 시 사이트 루트로 복사)
 // 텍스트 파일을 줄 단위로 읽어 글 블록으로 정리한다.
 //  ━━━ 줄 사이 한 줄 → 큰 제목(h2, 맨 처음 것은 h1) / ===== 줄 사이 → 언어 구분 제목
@@ -1894,32 +1903,6 @@ class Component extends DCLogic {
       this.setState(s => ({ modalText: !s.modalText }));
     };
     window.addEventListener('click', this._onDbl, true);
-    // 왼쪽 광고(사업 분야) 맨 앞 점 SECRET_CLICKS번 → 이어서 오른쪽 광고(설치 사례) 맨 마지막 점 SECRET_CLICKS번(총 20번)을
-    // 연속으로 누르면 숨긴 글이 바로 열린다(비밀번호 없음). 누름 사이가 2초(왼쪽에서 오른쪽으로 넘어갈 때는 4초)를 넘거나
-    // 다른 곳을 누르면 처음부터.
-    this._seqN = 0; this._seqT = 0; this._seqStage = 0;   // 단계 0: 왼쪽 맨 앞 점, 단계 1: 오른쪽 맨 마지막 점
-    this._onSeq = (e) => {
-      const ads = document.querySelectorAll('.ieg-ad');
-      const dot = e.target.closest && e.target.closest('button.ieg-dot');
-      const leftFirst = ads[0] && ads[0].querySelector('button.ieg-dot');
-      const rightDots = ads[1] ? ads[1].querySelectorAll('button.ieg-dot') : [];
-      const rightLast = rightDots.length ? rightDots[rightDots.length - 1] : null;
-      const reset = () => { this._seqN = 0; this._seqStage = 0; };
-      const now = Date.now(), gap = now - this._seqT;
-      this._seqT = now;
-      if (dot && dot === leftFirst && this._seqStage === 0) {
-        if (gap > 2000) this._seqN = 0;
-        if (++this._seqN >= SECRET_CLICKS) { this._seqStage = 1; this._seqN = 0; }
-      } else if (dot && dot === rightLast && this._seqStage === 1) {
-        if (gap > (this._seqN === 0 ? 4000 : 2000)) { reset(); return; }
-        if (++this._seqN >= SECRET_CLICKS) { reset(); this.openSecret(); }
-      } else if (dot && dot === leftFirst) {
-        this._seqStage = 0; this._seqN = 1;   // 오른쪽 차례에 왼쪽을 누르면 왼쪽부터 다시 센다
-      } else {
-        reset();
-      }
-    };
-    window.addEventListener('click', this._onSeq, true);
     // 슬라이드·회사 링크를 마우스로 누르면(새 창) 포커스를 바로 거둔다(돌아왔을 때 포커스 테두리가 남지 않게)
     this._onReelClick = (e) => {
       const a = e.target.closest && e.target.closest('.ieg-ad-btn');
@@ -1968,7 +1951,6 @@ class Component extends DCLogic {
     window.removeEventListener('error', this._onImg, true);
     window.removeEventListener('load', this._onImg, true);
     window.removeEventListener('click', this._onDbl, true);
-    window.removeEventListener('click', this._onSeq, true);
     window.removeEventListener('click', this._onReelClick, true);
     clearInterval(this._bizT);
     if (this._sraf) cancelAnimationFrame(this._sraf);
@@ -2138,8 +2120,7 @@ class Component extends DCLogic {
         'aria-label': a.t, 'aria-current': i === s.biz ? 'true' : undefined, onClick: () => this.goBiz(i)
       }))),
       caseView: this.slidesEl('c', AREAS[s.biz].cases[s.cas], s.casPrev ? AREAS[s.casPrev.a].cases[s.casPrev.c] : null, s.casN),
-      // 사례가 1장이어도 점을 하나 둔다(숨긴 글 열기: 오른쪽 맨 마지막 점을 누를 수 있어야 한다)
-      caseDots: AREAS[s.biz].cases.length > 0
+      caseDots: AREAS[s.biz].cases.length > 1
         ? React.createElement('div', { className: 'ieg-dots' }, AREAS[s.biz].cases.map((c, i) => React.createElement('button', {
             key: i, type: 'button', className: i === s.cas ? 'ieg-dot is-on' : 'ieg-dot',
             'aria-label': c.t, 'aria-current': i === s.cas ? 'true' : undefined, onClick: () => this.goCase(i)
@@ -2203,6 +2184,7 @@ class Component extends DCLogic {
       nextPage: (e) => { e.stopPropagation(); this.step(1); },
       // 확대 보기에서 넘긴 면을 닫은 뒤에도 그대로 보여준다.
       closeModal: () => this.closeModal(),
+      openSecret: () => this.openSecret(),
       secretOpen: !!this.state.secret,
       secretView: this.renderSecret()
     };

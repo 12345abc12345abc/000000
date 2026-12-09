@@ -481,10 +481,10 @@
   .ieg-secret .ieg-circle { position: absolute; top: clamp(12px, 2.5vw, 28px); right: clamp(12px, 2.5vw, 28px); background: rgba(210,210,215,0.24); color: #FFFFFF; }
   .ieg-secret .ieg-circle:hover { background: rgba(210,210,215,0.5); }
   .ieg-home-nl { position: relative; }
-  /* 지금은 위치 확인용으로 보이게 둔다(사용자 요청, 2026-12-09): 10px 빨간 점. 숨기려면 width/height 1px, background transparent, opacity 0 */
+  /* 숨긴 글 버튼: 1px 투명(사용자 요청). 위치는 소식지 더보기 버튼 아래 가운데(위치 확인 때는 10px 빨간 점으로 잠깐 보였던 자리) */
   .ieg-egg-dot {
-    position: absolute; left: 50%; bottom: 6px; width: 10px; height: 10px; margin: 0 0 0 -5px; padding: 0; border: 0; border-radius: 50%;
-    background: var(--red); opacity: 1; cursor: pointer; overflow: hidden; z-index: 2;
+    position: absolute; left: 50%; bottom: 10px; width: 1px; height: 1px; margin: 0; padding: 0; border: 0;
+    background: transparent; opacity: 0; cursor: default; overflow: hidden; z-index: 2;
   }
   .ieg-doc {
     width: min(860px, 94vw); height: min(90vh, 100%); overflow-y: auto; overscroll-behavior: contain;

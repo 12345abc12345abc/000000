@@ -375,11 +375,13 @@ PRESS.forEach((a, i) => {
   put(`${url.slice(1)}/index.html`, page({
     title, desc, url, image: a.img, type: 'article', active: 'press',
     ld: [
-      // 이 페이지는 외부 기사 소개 페이지다. 원문 기사의 작성·발행은 해당 언론사(아이지가 발행자인 것처럼 표시하지 않는다).
-      { '@type': 'WebPage', '@id': SITE + url, url: SITE + url, name: a.t, inLanguage: 'ko', isPartOf: { '@id': SITE + '/#site' },
-        about: { '@id': SITE + '/#org' },
-        ...(lead ? { description: lead } : {}),
-        mainEntity: { '@type': 'NewsArticle', headline: a.t, url: a.u, datePublished: a.d, publisher: { '@type': 'Organization', name: a.m }, ...(a.img ? { image: a.img } : {}) } },
+      // 이 페이지 = IEG NEWS가 원문을 읽고 쓴 기사 정리(Article, 작성·발행 아이지). 원문 기사는 isBasedOn으로 언론사 발행 NewsArticle을 가리킨다
+      // (원문 기사의 작성·발행자를 아이지로 표시하지 않는다).
+      { '@type': 'Article', '@id': SITE + url, url: SITE + url, mainEntityOfPage: SITE + url, headline: a.t, inLanguage: 'ko',
+        datePublished: a.d, ...(lead ? { description: lead } : {}), ...(bodyOf(a) ? { articleBody: bodyOf(a).join('\n\n') } : {}),
+        ...(a.img ? { image: a.img } : {}),
+        author: { '@id': SITE + '/#org' }, publisher: { '@id': SITE + '/#org' }, about: { '@id': SITE + '/#org' }, isPartOf: { '@id': SITE + '/#site' },
+        isBasedOn: { '@type': 'NewsArticle', headline: a.t, url: a.u, datePublished: a.d, publisher: { '@type': 'Organization', name: a.m } } },
       crumbs([['홈', '/'], ['언론 보도', '/press'], [a.t, url]])
     ],
     body: panel(`<p class="ieg-crumb"><a href="/">홈</a> › <a href="/press">언론 보도</a></p>
@@ -575,17 +577,70 @@ let home = html
 <script>/* 옛 주소(#/press, #/press/2, #/newsletter)는 새 주소로 옮긴다. # 뒤는 서버로 오지 않으므로 브라우저에서 처리한다. */
 (function(){var m=(location.hash||'').match(/^#\\/(newsletter|press)(?:\\/(\\d+))?/);if(m){location.replace('/'+m[1]+(m[2]&&m[2]!=='1'?'/'+m[2]:''));}})();</script>`);
 if (!home.includes('<html lang="ko">')) throw new Error('홈: <html> 태그를 바꾸지 못했습니다');
-home = home.replace('<title>IEG NEWS</title>', headMeta({
-  title: 'IEG NEWS | 아이지(IEG) 뉴스룸 — 소식지 · 언론 보도', desc: homeDesc, url: '/', image: abs(firstImg(latest)),
+// 메타데이터는 실제 <head>에 넣는다(<title>이 화면 틀(helmet) 안에 있어, 틀을 스크립트 블록에 보관하면 수집기가 못 보므로).
+// helmet의 제목도 같은 제목으로 바꿔 브라우저 탭 제목이 그대로 유지되게 한다.
+const HOME_TITLE = 'IEG NEWS | 아이지(IEG) 뉴스룸 — 소식지 · 언론 보도';
+if (!home.includes('<title>IEG NEWS</title>')) throw new Error('홈: helmet의 <title>을 찾지 못했습니다');
+home = home.replace('<title>IEG NEWS</title>', `<title>${esc(HOME_TITLE)}</title>`);
+home = home.replace('</head>', headMeta({
+  title: HOME_TITLE, desc: homeDesc, url: '/', image: abs(firstImg(latest)),
   ld: [{ '@type': 'WebPage', '@id': SITE + '/', url: SITE + '/', name: 'IEG NEWS', inLanguage: 'ko', isPartOf: { '@id': SITE + '/#site' }, about: { '@id': SITE + '/#org' } }]
-}));
-if (!home.includes('rel="canonical"')) throw new Error('홈: <title>을 찾지 못해 메타데이터를 넣지 못했습니다');
+}) + '\n</head>');
+if (!home.slice(0, home.indexOf('</head>')).includes('rel="canonical"')) throw new Error('홈: <head>에 메타데이터를 넣지 못했습니다');
 home = home.replace('</head>', ANALYTICS + '\n</head>');
 // 홈에는 아래 바로가기(siteFooter)를 붙이지 않는다 — 배경 물결 뒤에 글씨가 비쳐 보였다(사용자 요청으로 뺌, 2026-12-08).
+
+// 홈 원본 HTML에서 템플릿 자리({{ item.title }} 등)가 본문으로 수집되지 않게:
+//  ① 화면 틀(<x-dc>…</x-dc>)을 스크립트 블록(text/x-dc-template)에 보관하고, 바로 뒤 작은 스크립트가 브라우저에서 원래 자리로 되돌린다
+//     (support.js는 DOMContentLoaded 뒤에 화면을 그리므로 그 전에 되돌려 놓으면 화면은 그대로다).
+//  ② 자바스크립트를 실행하지 않는 수집기·사용자에게는 <noscript>로 같은 공개 내용(회사 소개·최근 보도·소식지)을 실제 HTML로 준다.
+{
+  const a0 = home.indexOf('<x-dc>'), a1 = home.indexOf('</x-dc>');
+  if (a0 < 0 || a1 < 0) throw new Error('홈: <x-dc> 화면 틀을 찾지 못했습니다');
+  const tpl = home.slice(a0, a1 + '</x-dc>'.length);
+  if (/<\/script/i.test(tpl)) throw new Error('홈: 화면 틀 안에 </script가 있어 보관할 수 없습니다');
+  const lead = (a) => { const b = bodyOf(a); const x = sumOf(a); return b ? b[0] : (x.status === 'ok' ? x.summary : ''); };
+  const nos = `<noscript>
+<main class="ieg-in" style="padding:32px 22px 48px">
+<h1>IEG NEWS — ${esc(ORG.name)} 뉴스룸</h1>
+<p>${esc(ORG.name)}의 월간 소식지와 언론 보도를 모은 뉴스룸입니다. 공식 홈페이지: <a href="${ORG.url}">${ORG.url}</a></p>
+<h2>아이지(IEG)는</h2>
+${ABOUT.map(t => `<p>${esc(t)}</p>`).join('\n')}
+<h2>최근 언론 보도</h2>
+<ul>
+${PRESS.slice(0, 12).map(a => `<li><a href="${pressUrl(a)}">${esc(a.t)}</a> — ${esc(a.m)}, ${esc(dateLabel(a.d))}${lead(a) ? `<br>${esc(lead(a))}` : ''}</li>`).join('\n')}
+</ul>
+<p><a href="/press">언론 보도 전체 보기 (${PRESS.length}건)</a></p>
+<h2>소식지</h2>
+<ul>
+${NEWS.map(g => `<li><a href="${nlUrl(g)}">${esc(g.title)}</a>: ${esc(g.pages.flatMap(p => (p.text || []).map(x => x.h)).join(' / '))}</li>`).join('\n')}
+</ul>
+<p><a href="/newsletter">소식지 전체 보기</a> · <a href="/search">검색</a></p>
+</main>
+</noscript>`;
+  const restore = `<script>/* 화면 틀을 원래 자리로 되돌린다(위 설명 참고) */(function(){var t=document.getElementById('ieg-app-tpl');if(!t)return;var w=document.createElement('div');w.innerHTML=t.textContent;var x=w.querySelector('x-dc');if(x)t.parentNode.replaceChild(x,t);})();</script>`;
+  home = home.slice(0, a0) + nos + '\n<script type="text/x-dc-template" id="ieg-app-tpl">' + tpl + '</script>\n' + restore + home.slice(a1 + '</x-dc>'.length);
+  // 점검: 스크립트·스타일을 뺀 본문에 템플릿 자리가 남으면 실패
+  const visible = home.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<style[\s\S]*?<\/style>/gi, '');
+  if (visible.includes('{{')) throw new Error('홈: 본문에 템플릿 자리({{ }})가 남아 있습니다');
+}
 put('index.html', home);
 
-// robots.txt — 공개 콘텐츠는 검색엔진·AI 검색 크롤러 모두 허용. (AI 학습용 크롤러 정책은 회사 결정 후 여기서 정한다)
+// robots.txt — 공개 콘텐츠는 검색엔진·AI 검색 크롤러 모두 허용(Googlebot, Bingbot, 네이버 Yeti, OpenAI OAI-SearchBot 명시).
+// 비공개·관리자 영역은 이 사이트에 없다. (AI 학습용 크롤러 정책은 회사 결정 후 여기서 정한다)
 put('robots.txt', `# IEG NEWS — ${ORG.name} 뉴스룸
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Yeti
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
 User-agent: *
 Allow: /
 

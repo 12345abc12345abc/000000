@@ -1807,9 +1807,8 @@ function playIegFinale(opt) {
 }
 
 // ── 숨긴 회사 소개 글 ──
-// 홈 왼쪽 광고(사업 분야) 아래 맨 앞 점을 SECRET_CLICKS번 연속으로 누르면(누름 사이 2초 안, 다른 곳을 누르면 처음부터) 비밀번호 창이 뜬다.
+// 홈 왼쪽 광고 맨 앞 점 SECRET_CLICKS번 + 오른쪽 광고 맨 마지막 점 SECRET_CLICKS번(총 20번)을 연속으로 누르면 바로 열린다(비밀번호 없음).
 const SECRET_CLICKS = 10;
-const SECRET_PW = 'ieg2009';
 const SECRET_SRC = '0.txt';   // 0/0.txt (배포 시 사이트 루트로 복사)
 // 텍스트 파일을 줄 단위로 읽어 글 블록으로 정리한다.
 //  ━━━ 줄 사이 한 줄 → 큰 제목(h2, 맨 처음 것은 h1) / ===== 줄 사이 → 언어 구분 제목
@@ -1845,7 +1844,7 @@ class Component extends DCLogic {
     modalIndex: null, modalText: false, showTop: false,   // modalText: 확대 보기를 글로 보는 중
     // 홈 위 두 패널 슬라이드: 지금 분야·사례, 바로 앞 장(나가는 장), 장이 바뀐 횟수(새로 그려 넘김 효과를 내는 key)
     biz: 0, cas: 0, bizPrev: null, casPrev: null, bizN: 0, casN: 0,
-    secret: null, secretErr: false, secretDoc: null,     // secret: null | 'ask'(비밀번호 창) | 'open'(글 보기)
+    secret: null, secretErr: false, secretDoc: null,     // secret: null | 'open'(숨긴 글 보기)
     brokenImg: {}   // 불러오지 못한 썸네일 주소. 그 기사는 썸네일 칸 없이 글만 보인다.
   };
 
@@ -1911,19 +1910,29 @@ class Component extends DCLogic {
       this.setState(s => ({ modalText: !s.modalText }));
     };
     window.addEventListener('click', this._onDbl, true);
-    // 왼쪽 광고(사업 분야)의 맨 앞 점을 연속으로 SECRET_CLICKS번 누르면 비밀번호 창을 연다
-    this._seqN = 0; this._seqT = 0;
+    // 왼쪽 광고(사업 분야) 맨 앞 점 SECRET_CLICKS번 → 이어서 오른쪽 광고(설치 사례) 맨 마지막 점 SECRET_CLICKS번(총 20번)을
+    // 연속으로 누르면 숨긴 글이 바로 열린다(비밀번호 없음). 누름 사이가 2초(왼쪽에서 오른쪽으로 넘어갈 때는 4초)를 넘거나
+    // 다른 곳을 누르면 처음부터.
+    this._seqN = 0; this._seqT = 0; this._seqStage = 0;   // 단계 0: 왼쪽 맨 앞 점, 단계 1: 오른쪽 맨 마지막 점
     this._onSeq = (e) => {
-      const ad = document.querySelector('.ieg-ad');
-      const first = ad && ad.querySelector('button.ieg-dot');
-      const hit = first && e.target.closest && e.target.closest('button.ieg-dot') === first;
-      if (!hit) { this._seqN = 0; return; }
-      const now = Date.now();
-      if (now - this._seqT > 2000) this._seqN = 0;
+      const ads = document.querySelectorAll('.ieg-ad');
+      const dot = e.target.closest && e.target.closest('button.ieg-dot');
+      const leftFirst = ads[0] && ads[0].querySelector('button.ieg-dot');
+      const rightDots = ads[1] ? ads[1].querySelectorAll('button.ieg-dot') : [];
+      const rightLast = rightDots.length ? rightDots[rightDots.length - 1] : null;
+      const reset = () => { this._seqN = 0; this._seqStage = 0; };
+      const now = Date.now(), gap = now - this._seqT;
       this._seqT = now;
-      if (++this._seqN >= SECRET_CLICKS) {
-        this._seqN = 0;
-        this.setState({ secret: 'ask', secretErr: false });
+      if (dot && dot === leftFirst && this._seqStage === 0) {
+        if (gap > 2000) this._seqN = 0;
+        if (++this._seqN >= SECRET_CLICKS) { this._seqStage = 1; this._seqN = 0; }
+      } else if (dot && dot === rightLast && this._seqStage === 1) {
+        if (gap > (this._seqN === 0 ? 4000 : 2000)) { reset(); return; }
+        if (++this._seqN >= SECRET_CLICKS) { reset(); this.openSecret(); }
+      } else if (dot && dot === leftFirst) {
+        this._seqStage = 0; this._seqN = 1;   // 오른쪽 차례에 왼쪽을 누르면 왼쪽부터 다시 센다
+      } else {
+        reset();
       }
     };
     window.addEventListener('click', this._onSeq, true);
@@ -2043,9 +2052,8 @@ class Component extends DCLogic {
     this.setState({ secret: null, secretErr: false });
   }
 
-  // 비밀번호가 맞으면 글 파일을 불러와 정리해 보여 준다(한 번 불러오면 다시 받지 않는다)
-  trySecret(pw) {
-    if (pw !== SECRET_PW) { this.setState({ secretErr: true }); return false; }
+  // 숨긴 글을 바로 연다: 글 파일을 불러와 정리해 보여 준다(한 번 불러오면 다시 받지 않는다)
+  openSecret() {
     this.setState({ secret: 'open', secretErr: false });
     if (!this.state.secretDoc) {
       fetch(SECRET_SRC, { cache: 'no-cache' })
@@ -2062,23 +2070,6 @@ class Component extends DCLogic {
     const h = React.createElement;
     const close = h('button', { className: 'ieg-circle', 'aria-label': '닫기', onClick: () => this.closeSecret() }, '×');
     const stop = (e) => e.stopPropagation();
-    if (s.secret === 'ask') {
-      return h('div', { className: 'ieg-secret', onClick: () => this.closeSecret() },
-        h('form', {
-          className: 'ieg-pw', onClick: stop,
-          onSubmit: (e) => {
-            e.preventDefault();
-            const inp = e.currentTarget.elements.pw;
-            if (!this.trySecret(inp.value)) { inp.value = ''; inp.focus(); }
-          }
-        },
-          h('h2', null, '비밀번호'),
-          h('input', { name: 'pw', type: 'password', autoFocus: true, autoComplete: 'off', 'aria-label': '비밀번호' }),
-          h('button', { type: 'submit' }, '열기'),
-          s.secretErr ? h('p', { className: 'ieg-pw-err' }, '비밀번호가 맞지 않습니다.') : null
-        ),
-        close);
-    }
     const doc = s.secretDoc;
     let n = 0;
     const blocks = doc ? doc.map((b, i) => {
@@ -2163,7 +2154,8 @@ class Component extends DCLogic {
         'aria-label': a.t, 'aria-current': i === s.biz ? 'true' : undefined, onClick: () => this.goBiz(i)
       }))),
       caseView: this.slidesEl('c', AREAS[s.biz].cases[s.cas], s.casPrev ? AREAS[s.casPrev.a].cases[s.casPrev.c] : null, s.casN),
-      caseDots: AREAS[s.biz].cases.length > 1
+      // 사례가 1장이어도 점을 하나 둔다(숨긴 글 열기: 오른쪽 맨 마지막 점을 누를 수 있어야 한다)
+      caseDots: AREAS[s.biz].cases.length > 0
         ? React.createElement('div', { className: 'ieg-dots' }, AREAS[s.biz].cases.map((c, i) => React.createElement('button', {
             key: i, type: 'button', className: i === s.cas ? 'ieg-dot is-on' : 'ieg-dot',
             'aria-label': c.t, 'aria-current': i === s.cas ? 'true' : undefined, onClick: () => this.goCase(i)

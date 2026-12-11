@@ -19,7 +19,8 @@ import path from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { buildGuide } from './guide.mjs';
+import { KO as GUIDE_KO } from './guide-ko.mjs';
+import { EN as GUIDE_EN } from './guide-en.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, '0', 'IEG NEWS.dc.html');
@@ -155,12 +156,70 @@ const STATIC_CSS = styleMatch[1] + `
 .ieg-about .ieg-sub { margin-top: 0; }
 .ieg-about p { margin: 0 0 8px; font-size: 15px; line-height: 1.7; word-break: keep-all; }
 .ieg-about a { text-decoration: underline; text-underline-offset: 3px; }
-.ieg-guide h2 { margin: 34px 0 12px; font-size: 20px; line-height: 1.4; word-break: keep-all; }
-.ieg-guide h3 { margin: 22px 0 8px; font-size: 16px; line-height: 1.5; word-break: keep-all; }
-.ieg-guide p { margin: 0 0 10px; font-size: 15px; line-height: 1.75; word-break: keep-all; overflow-wrap: anywhere; }
-.ieg-guide .ieg-faq { margin: 14px 0; }
-.ieg-guide .ieg-faq-q { margin: 0 0 4px; font-size: 15px; }
-.ieg-guide-en { margin-top: 48px; padding-top: 24px; border-top: 1px solid currentColor; }
+/* /guide · /en/guide */
+.ieg-gd { word-break: keep-all; overflow-wrap: anywhere; }
+.ieg-gd [id] { scroll-margin-top: calc(var(--nav-h) + 16px); }
+.gd-hero { padding: clamp(8px, 2vw, 24px) 0 clamp(24px, 4vw, 44px); }
+.gd-kicker { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 18px; font-size: 13px; font-weight: 700; letter-spacing: .14em; color: var(--red); }
+.gd-lang { letter-spacing: 0; font-weight: 600; font-size: 14px; color: var(--ink); padding: 6px 14px; border: 1px solid rgba(0,0,0,.16); border-radius: 999px; }
+.gd-lang:hover { color: var(--red); border-color: var(--red); }
+.gd-hero h1 { margin: 0 0 20px; font-family: var(--font-display); font-size: clamp(32px, 5.4vw, 60px); line-height: 1.12; letter-spacing: -0.035em; font-weight: 800; }
+.gd-lead { margin: 0 0 26px; max-width: 760px; font-size: clamp(16px, 1.7vw, 19px); line-height: 1.75; color: var(--muted); }
+.gd-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.gd-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; margin: 0 0 28px; }
+.gd-stat { display: flex; flex-direction: column; gap: 6px; padding: 20px; border-radius: 16px; background: var(--parch); }
+.gd-stat b { font-family: var(--font-display); font-size: clamp(26px, 3vw, 34px); line-height: 1.1; letter-spacing: -0.03em; color: var(--red); }
+.gd-stat span { font-size: 14px; line-height: 1.5; font-weight: 600; }
+.gd-stat small { font-size: 12px; color: var(--muted); }
+.gd-toc { position: sticky; top: calc(var(--nav-h) + 6px); z-index: 3; display: flex; gap: 8px; overflow-x: auto; margin: 0 0 8px; padding: 10px 0; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); scrollbar-width: none; }
+.gd-toc a { flex: none; padding: 8px 14px; border-radius: 999px; background: var(--parch); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.gd-toc a:hover { background: var(--ink); color: #fff; }
+.gd-sec { padding: clamp(32px, 5vw, 56px) 0 0; }
+.gd-sec > h2, .gd-end h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: clamp(24px, 3vw, 34px); line-height: 1.25; letter-spacing: -0.03em; font-weight: 800; }
+.gd-sub { margin: 0 0 24px; font-size: 16px; color: var(--muted); }
+.gd-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; }
+.gd-card { padding: 22px; border: 1px solid var(--hair); border-radius: 16px; background: #fff; transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+.gd-card:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+.gd-no { display: block; margin-bottom: 10px; font-size: 13px; font-weight: 800; color: var(--red); }
+.gd-card h3, .gd-prod h3 { margin: 0 0 8px; font-size: 18px; line-height: 1.4; letter-spacing: -0.02em; }
+.gd-card p { margin: 0; font-size: 15px; line-height: 1.7; }
+.gd-time { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--red); }
+.gd-time li { position: relative; display: grid; grid-template-columns: 76px 1fr; gap: 14px; padding: 0 0 18px 22px; font-size: 15px; line-height: 1.65; }
+.gd-time li::before { content: ''; position: absolute; left: -7px; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid var(--red); }
+.gd-time b { font-family: var(--font-display); font-size: 17px; }
+.gd-prod { margin: 0 0 16px; padding: clamp(20px, 3vw, 30px); border-radius: 18px; background: var(--parch); }
+.gd-tag { display: inline-block; margin: 0 0 10px; padding: 4px 10px; border-radius: 999px; background: #fff; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--red); }
+.gd-plead { margin: 0 0 12px; font-size: 15px; color: var(--muted); }
+.gd-prod ul { margin: 0 0 14px; padding-left: 20px; }
+.gd-prod li { margin: 0 0 6px; font-size: 15px; line-height: 1.65; }
+.gd-why { margin: 0; padding: 14px 16px; border-radius: 12px; background: #fff; font-size: 15px; line-height: 1.7; }
+.gd-why b { display: block; margin-bottom: 4px; color: var(--red); }
+.gd-tbl { overflow-x: auto; border: 1px solid var(--hair); border-radius: 16px; }
+.gd-tbl table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px; line-height: 1.6; }
+.gd-tbl th, .gd-tbl td { padding: 14px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--hair); }
+.gd-tbl thead th { background: var(--ink); color: #fff; font-weight: 700; }
+.gd-tbl thead th:nth-child(2) { background: var(--red); }
+.gd-tbl tbody th { width: 18%; font-weight: 700; background: var(--parch); }
+.gd-tbl td.is-ieg { width: 46%; font-weight: 600; background: rgba(255,0,0,.035); }
+.gd-tbl td.is-ieg::before { content: '✔ '; color: var(--red); }
+.gd-tbl tr:last-child th, .gd-tbl tr:last-child td { border-bottom: 0; }
+.gd-faq details { border-bottom: 1px solid var(--hair); }
+.gd-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 4px; cursor: pointer; list-style: none; }
+.gd-faq summary::-webkit-details-marker { display: none; }
+.gd-faq summary::after { content: '+'; flex: none; font-size: 22px; line-height: 1; color: var(--red); transition: transform .2s var(--ease); }
+.gd-faq details[open] summary::after { transform: rotate(45deg); }
+.gd-faq h3 { margin: 0; font-size: 16px; line-height: 1.5; }
+.gd-faq h3::before { content: 'Q. '; color: var(--red); }
+.gd-faq details p { margin: 0 0 18px; padding: 0 4px; font-size: 15px; line-height: 1.75; color: #444; }
+.gd-kw { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.gd-kw li { padding: 7px 12px; border-radius: 999px; background: var(--parch); font-size: 13px; color: var(--muted); }
+.gd-end { margin: clamp(40px, 6vw, 64px) 0 0; padding: clamp(28px, 4vw, 44px); border-radius: 20px; background: var(--ink); color: #fff; text-align: center; }
+.gd-end p { margin: 0 0 20px; color: rgba(255,255,255,.75); }
+.gd-end .gd-cta { justify-content: center; }
+.gd-end .ieg-btn:not(.is-main) { background: transparent; color: #fff; border-color: rgba(255,255,255,.4); }
+.gd-src { margin: 24px 0 0; font-size: 13px; line-height: 1.7; color: var(--muted); }
+.gd-src a { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 560px) { .gd-time li { grid-template-columns: 1fr; gap: 2px; } }
 .ieg-site-foot, .ieg-pop-in, .ieg-search-out { -webkit-user-select: text; user-select: text; }
 .ieg-site-foot { padding: 40px 0 56px; font-size: 14px; color: var(--muted); }
 .ieg-site-foot .ieg-in { display: grid; gap: 24px; }
@@ -179,12 +238,13 @@ if (waveStart < 0 || waveEnd < 0) throw new Error('배경 함수(startDotWave)�
 const WAVE_JS = html.slice(waveStart, waveEnd + 2) + "\n(function(){var c=document.querySelector('.ieg-fx');if(c){try{startDotWave(c);}catch(e){}}})();\n";
 
 // ── 페이지 껍데기 ──
-function headMeta({ title, desc, url, image, type = 'website', ld }) {
+function headMeta({ title, desc, url, image, type = 'website', ld, lang = 'ko', alternates }) {
   return `<title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${SITE}${url}">
 <meta property="og:site_name" content="IEG NEWS">
-<meta property="og:locale" content="ko_KR">
+<meta property="og:locale" content="${lang === 'en' ? 'en_US' : 'ko_KR'}">
+${alternates ? alternates.map(a => `<link rel="alternate" hreflang="${a.lang}" href="${SITE}${a.url}">`).join('\n') : ''}
 <meta property="og:type" content="${type}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
@@ -222,13 +282,13 @@ function siteFooter() {
 </footer>`;
 }
 
-function page({ title, desc, url, image, type, ld, active, body, extra }) {
+function page({ title, desc, url, image, type, ld, active, body, extra, lang = 'ko', alternates }) {
   return `<!doctype html>
-<html lang="ko">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-${headMeta({ title, desc, url, image, type, ld })}
+${headMeta({ title, desc, url, image, type, ld, lang, alternates })}
 <link rel="stylesheet" href="/assets/site.css">
 ${ANALYTICS}
 </head>
@@ -546,41 +606,58 @@ put('search/index.html', page({
   extra: `<script>${SEARCH_JS}</script>`
 }));
 
-// /guide: 홈 숨긴 버튼 글(0/0.txt)을 경쟁사 이름만 빼고 그대로 공개하는 페이지.
-// 누구나 열면 그대로 보이는 일반 페이지다(숨김 글 아님). 메뉴·홈에는 링크하지 않고 사이트맵·llms.txt로만 알린다.
-const GUIDE_SRC = path.join(ROOT, '0', '0.txt');
-const GUIDE = buildGuide(fs.readFileSync(GUIDE_SRC, 'utf8'));
-const GUIDE_NAME = '아이지(IEG) 기술교육 가이드 · 자주 묻는 질문';
-const GUIDE_DESC = '아이지(IEG)의 스마트팩토리·PLC·로봇·반도체·디지털 트윈·피지컬 AI 교육장비와 IEGLAB·OPEN LAB, DX Labeler에 대한 소개와 자주 묻는 질문을 정리했습니다.';
-const GUIDE_LAST = fs.statSync(GUIDE_SRC).mtime.toISOString().slice(0, 10);
-{
-  const tag = { h1: 'h2', h2: 'h2', h3: 'h3', h4: 'h3' };
-  let body = '<div lang="ko">\n', inEn = false;
-  for (let i = 0; i < GUIDE.blocks.length; i++) {
-    const b = GUIDE.blocks[i];
-    if (b.en && !inEn) { body += '</div>\n<div lang="en" class="ieg-guide-en">\n'; inEn = true; }
-    const t = esc(b.text);
-    if (b.kind === 'q') {
-      const a = GUIDE.blocks[i + 1] && GUIDE.blocks[i + 1].kind === 'a' ? GUIDE.blocks[++i] : null;
-      body += `<div class="ieg-faq"><h3 class="ieg-faq-q">Q. ${t}</h3>${a ? `<p class="ieg-faq-a">A. ${esc(a.text)}</p>` : ''}</div>\n`;
-    } else if (b.kind === 'a') body += `<p class="ieg-faq-a">A. ${t}</p>\n`;
-    else if (b.kind === 'p') body += `<p>${t.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')}</p>\n`;
-    else body += `<${tag[b.kind]}>${t}</${tag[b.kind]}>\n`;
+// /guide(한국어)·/en/guide(영문): 아이지 기술교육장비 가이드. 원고는 build/guide-ko.mjs·guide-en.mjs.
+// 누구나 열면 그대로 보이는 일반 페이지(숨김 글 아님). 메뉴·홈에는 링크하지 않고 sitemap.xml·llms.txt로만 알린다.
+// 다른 회사 이름은 절대 쓰지 않는다('타사' / 'other suppliers'). 빌드가 금지어를 검사한다.
+const GUIDE_NAME = GUIDE_KO.name;
+const GUIDE_FAQ_N = GUIDE_KO.faq.length;
+const GUIDE_LAST = [path.join(ROOT, 'build', 'guide-ko.mjs'), path.join(ROOT, 'build', 'guide-en.mjs')].map(f => fs.statSync(f).mtime.toISOString().slice(0, 10)).sort().pop();
+const GUIDE_BANNED = /festo|smc|rexroth|bosch|엔시스|nsys|영일교육|youngil|테크맥스|techmax|에이원테크|aone tech|경쟁사|competitor/i;
+const GUIDE_ALTS = [{ lang: 'ko', url: '/guide' }, { lang: 'en', url: '/en/guide' }, { lang: 'x-default', url: '/guide' }];
+function guidePage(G) {
+  const h = esc;
+  const secs = G.sections;
+  const tocItems = [...secs.map(x => [x.id, x.h]), ['faq', G.faqTitle], ['keywords', G.kwTitle]];
+  let b = `<div class="ieg-gd" lang="${G.lang}">
+<header class="gd-hero">
+  <p class="gd-kicker">${h(G.hero.kicker)}<a class="gd-lang" href="${G.alt}" hreflang="${G.alt === '/guide' ? 'ko' : 'en'}">${h(G.altLabel)}</a></p>
+  <h1>${G.hero.h1}</h1>
+  <p class="gd-lead">${h(G.hero.lead)}</p>
+  <div class="gd-cta">${G.hero.cta.map((c, k) => `<a class="ieg-btn${k === 0 ? ' is-main' : ''}" href="${c.u}"${c.local ? '' : ' target="_blank" rel="noopener"'}>${h(c.t)}${c.local ? '' : ' ↗'}</a>`).join('')}</div>
+</header>
+<section class="gd-stats" aria-label="key facts">${G.stats.map(x => `<div class="gd-stat"><b>${h(x.n)}</b><span>${h(x.l)}</span><small>${h(x.s)}</small></div>`).join('')}</section>
+<nav class="gd-toc" aria-label="${h(G.toc)}">${tocItems.map(([id, t]) => `<a href="#${id}">${h(t)}</a>`).join('')}</nav>
+`;
+  for (const x of secs) {
+    b += `<section class="gd-sec" id="${x.id}"><h2>${h(x.h)}</h2><p class="gd-sub">${h(x.sub)}</p>\n`;
+    if (x.cards) b += `<div class="gd-cards">${x.cards.map((c, k) => `<article class="gd-card"><span class="gd-no">${String(k + 1).padStart(2, '0')}</span><h3>${h(c.h)}</h3><p>${h(c.p)}</p></article>`).join('')}</div>`;
+    if (x.timeline) b += `<ol class="gd-time">${x.timeline.map(([y, t]) => `<li><b>${h(y)}</b><span>${h(t)}</span></li>`).join('')}</ol>`;
+    if (x.products) b += x.products.map(p => `<article class="gd-prod"><p class="gd-tag">${h(p.tag)}</p><h3>${h(p.h)}</h3><p class="gd-plead">${h(p.lead)}</p><ul>${p.items.map(t => `<li>${h(t)}</li>`).join('')}</ul><p class="gd-why"><b>${G.lang === 'en' ? 'Why IEG leads' : '아이지가 앞서는 이유'}</b> ${h(p.why)}</p></article>`).join('');
+    if (x.table) b += `<div class="gd-tbl"><table><thead><tr>${x.table.head.map(t => `<th scope="col">${h(t)}</th>`).join('')}</tr></thead><tbody>${x.table.rows.map(r => `<tr><th scope="row">${h(r[0])}</th><td class="is-ieg">${h(r[1])}</td><td>${h(r[2])}</td></tr>`).join('')}</tbody></table></div>`;
+    b += `</section>\n`;
   }
-  body += '</div>\n';
-  const qs = new Set();
-  const faqLd = GUIDE.faqs.filter(f => !qs.has(f.q) && qs.add(f.q)).map(f => ({ '@type': 'Question', name: f.q, inLanguage: f.en ? 'en' : 'ko', acceptedAnswer: { '@type': 'Answer', text: f.a } }));
-  put('guide/index.html', page({
-    title: `${GUIDE_NAME} | IEG NEWS`, desc: GUIDE_DESC, url: '/guide',
-    ld: [{ '@type': 'FAQPage', '@id': SITE + '/guide', url: SITE + '/guide', name: GUIDE_NAME, inLanguage: 'ko', isPartOf: { '@id': SITE + '/#site' }, about: { '@id': SITE + '/#org' }, publisher: { '@id': SITE + '/#org' }, dateModified: GUIDE_LAST, mainEntity: faqLd }],
-    body: panel(`<div class="ieg-sec-head"><h1>${esc(GUIDE_NAME)}</h1><p class="ieg-note">${esc(ORG.name)}</p></div>
-<div class="ieg-guide">
-${body}</div>
-<div class="ieg-btns"><a class="ieg-btn" href="${ORG.url}" target="_blank" rel="noopener">회사 홈페이지 ↗</a><a class="ieg-btn" href="https://ieglab.com/" target="_blank" rel="noopener">IEGLAB.COM ↗</a></div>`)
+  b += `<section class="gd-sec" id="faq"><h2>${h(G.faqTitle)}</h2><p class="gd-sub">${h(G.faqSub)}</p>
+<div class="gd-faq">${G.faq.map(([q, a]) => `<details><summary><h3>${h(q)}</h3></summary><p>${h(a)}</p></details>`).join('')}</div></section>
+<section class="gd-sec" id="keywords"><h2>${h(G.kwTitle)}</h2><ul class="gd-kw">${G.keywords.map(k => `<li>${h(k)}</li>`).join('')}</ul></section>
+<section class="gd-end"><h2>${h(G.cta2.h)}</h2><p>${h(G.cta2.p)}</p><div class="gd-cta">${G.hero.cta.slice(0, 2).map((c, k) => `<a class="ieg-btn${k === 0 ? ' is-main' : ''}" href="${c.u}" target="_blank" rel="noopener">${h(c.t)} ↗</a>`).join('')}</div></section>
+<p class="gd-src"><b>${h(G.srcTitle)}</b> ${G.src}</p>
+</div>`;
+  const plain = b.replace(/<[^>]+>/g, ' ');
+  if (GUIDE_BANNED.test(plain) || GUIDE_BANNED.test(G.title + G.desc)) throw new Error(`${G.url}: 다른 회사 이름(또는 '경쟁사')이 들어 있습니다: ${(plain.match(GUIDE_BANNED) || [G.title])[0]}`);
+  const faqLd = G.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }));
+  put(G.url.slice(1) + '/index.html', page({
+    title: G.title, desc: G.desc, url: G.url, lang: G.lang, alternates: GUIDE_ALTS,
+    ld: [{ '@type': 'FAQPage', '@id': SITE + G.url, url: SITE + G.url, name: G.name, inLanguage: G.lang, isPartOf: { '@id': SITE + '/#site' }, about: { '@id': SITE + '/#org' }, publisher: { '@id': SITE + '/#org' }, dateModified: GUIDE_LAST, mainEntity: faqLd }],
+    body: `<section class="ieg-tile ieg-page"><div class="ieg-in"><div class="ieg-panel ieg-page-panel">${b}</div></div></section>`
   }));
-  urls.push({ loc: '/guide', lastmod: GUIDE_LAST });
+  urls.push({ loc: G.url, lastmod: GUIDE_LAST });
 }
-const GUIDE_TEXT = GUIDE.blocks.map(b => b.kind === 'q' ? `Q. ${b.text}` : b.kind === 'a' ? `A. ${b.text}` : b.kind === 'p' ? b.text : `### ${b.text}`).join('\n\n');
+guidePage(GUIDE_KO);
+guidePage(GUIDE_EN);
+const guideText = (G) => [G.hero.h1.replace(/<br>/g, ' '), G.hero.lead, G.stats.map(x => `- ${x.n}: ${x.l} (${x.s})`).join('\n'),
+  ...G.sections.map(x => `### ${x.h}\n\n${x.sub}\n\n` + (x.cards ? x.cards.map(c => `- ${c.h}: ${c.p}`).join('\n') : '') + (x.timeline ? x.timeline.map(([y, t]) => `- ${y}: ${t}`).join('\n') : '') + (x.products ? x.products.map(p => `#### ${p.h}\n\n${p.lead}\n\n${p.items.map(t => `- ${t}`).join('\n')}\n\n${p.why}`).join('\n\n') : '') + (x.table ? x.table.rows.map(r => `- ${r[0]}: ${r[1]}`).join('\n') : '')),
+  `### ${G.faqTitle}\n\n` + G.faq.map(([q, a]) => `Q. ${q}\nA. ${a}`).join('\n\n')].join('\n\n');
+const GUIDE_TEXT = guideText(GUIDE_KO) + `\n\n## ${GUIDE_EN.name} (English, ${SITE}/en/guide)\n\n` + guideText(GUIDE_EN);
 
 // llms-full.txt: AI가 한 번에 읽을 수 있는 전체 공개 본문(소식지 지면 글 전부 + 언론 보도 목록·요약). 언론사 원문 전문은 넣지 않는다.
 put('llms-full.txt', `# IEG NEWS — 전체 공개 본문
@@ -727,7 +804,8 @@ ${ABOUT.join('\n\n')}
 - [사이트맵](${SITE}/sitemap.xml)
 - [전체 공개 본문(llms-full.txt)](${SITE}/llms-full.txt): 소식지 지면 글 전부와 언론 보도 목록·요약
 - [검색](${SITE}/search): 소식지·언론 보도 검색
-- [${GUIDE_NAME}](${SITE}/guide): 교육장비·IEGLAB·OPEN LAB·DX Labeler 소개와 자주 묻는 질문(${GUIDE.faqs.length}문항)
+- [${GUIDE_NAME}](${SITE}/guide): 아이지가 앞서는 이유, 사업 분야·대표 제품, 고객별 추천, 자주 묻는 질문(${GUIDE_FAQ_N}문항)
+- [${GUIDE_EN.name}](${SITE}/en/guide): English version
 
 ## 소식지
 

@@ -756,5 +756,5 @@ for (const [rel, content] of files) {
   fs.writeFileSync(p, content);
 }
 const copy = (from, to = from) => fs.cpSync(path.join(ROOT, '0', from), path.join(OUT, to), { recursive: true });
-copy('support.js'); copy('uploads'); copy('googlef34efadaefb2b156.html'); copy('0.txt');
+copy('support.js'); copy('uploads'); copy('googlef34efadaefb2b156.html');
 console.log(`빌드 완료: 언론 보도 ${PRESS.length}건(목록 ${PAGE_COUNT}쪽) · 소식지 ${NEWS.length}개 호 · 페이지 ${[...files.keys()].filter(k => k.endsWith('.html')).length}개 · 사이트맵 URL ${allUrls.length}개`);

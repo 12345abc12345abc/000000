@@ -21,6 +21,15 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { KO as GUIDE_KO } from './guide-ko.mjs';
 import { EN as GUIDE_EN } from './guide-en.mjs';
+import { KO_MORE } from './guide-ko-more.mjs';
+import { EN_MORE } from './guide-en-more.mjs';
+// 기본 원고에 추가 원고(사례·선택 이유·절차·용어·분야별 FAQ)를 합친다. after: 그 섹션 바로 뒤에 넣는다.
+for (const [G, M, first] of [[GUIDE_KO, KO_MORE, '아이지와 대표 제품'], [GUIDE_EN, EN_MORE, 'IEG and flagship products']]) {
+  for (const x of M.sections) { const k = G.sections.findIndex(y => y.id === x.after); G.sections.splice(k + 1, 0, x); }
+  G.faqGroups = [{ g: first, items: G.faq }, ...M.faqGroups];
+  G.faq = G.faqGroups.flatMap(g => g.items);
+  G.keywords = [...new Set([...G.keywords, ...M.keywords])];
+}
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, '0', 'IEG NEWS.dc.html');
@@ -208,9 +217,19 @@ const STATIC_CSS = styleMatch[1] + `
 .gd-faq summary::-webkit-details-marker { display: none; }
 .gd-faq summary::after { content: '+'; flex: none; font-size: 22px; line-height: 1; color: var(--red); transition: transform .2s var(--ease); }
 .gd-faq details[open] summary::after { transform: rotate(45deg); }
-.gd-faq h3 { margin: 0; font-size: 16px; line-height: 1.5; }
-.gd-faq h3::before { content: 'Q. '; color: var(--red); }
+.gd-faq-g { margin: 30px 0 4px; font-size: 18px; } .gd-faq-g small { font-size: 13px; color: var(--red); }
+.gd-faq h4 { margin: 0; font-size: 16px; line-height: 1.5; }
+.gd-faq h4::before { content: 'Q. '; color: var(--red); }
 .gd-faq details p { margin: 0 0 18px; padding: 0 4px; font-size: 15px; line-height: 1.75; color: #444; }
+#choose .gd-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.gd-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; counter-reset: s; }
+.gd-steps li { padding: 22px; border-radius: 16px; background: var(--parch); }
+.gd-steps h3 { margin: 0 0 8px; font-size: 17px; }
+.gd-steps p { margin: 0; font-size: 15px; line-height: 1.7; }
+.gd-glo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 0 28px; margin: 0; }
+.gd-glo div { padding: 14px 0; border-bottom: 1px solid var(--hair); }
+.gd-glo dt { margin: 0 0 4px; font-weight: 700; font-size: 15px; }
+.gd-glo dd { margin: 0; font-size: 14px; line-height: 1.7; color: #444; }
 .gd-kw { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .gd-kw li { padding: 7px 12px; border-radius: 999px; background: var(--parch); font-size: 13px; color: var(--muted); }
 .gd-end { margin: clamp(40px, 6vw, 64px) 0 0; padding: clamp(28px, 4vw, 44px); border-radius: 20px; background: var(--ink); color: #fff; text-align: center; }
@@ -633,11 +652,13 @@ function guidePage(G) {
     if (x.cards) b += `<div class="gd-cards">${x.cards.map((c, k) => `<article class="gd-card"><span class="gd-no">${String(k + 1).padStart(2, '0')}</span><h3>${h(c.h)}</h3><p>${h(c.p)}</p></article>`).join('')}</div>`;
     if (x.timeline) b += `<ol class="gd-time">${x.timeline.map(([y, t]) => `<li><b>${h(y)}</b><span>${h(t)}</span></li>`).join('')}</ol>`;
     if (x.products) b += x.products.map(p => `<article class="gd-prod"><p class="gd-tag">${h(p.tag)}</p><h3>${h(p.h)}</h3><p class="gd-plead">${h(p.lead)}</p><ul>${p.items.map(t => `<li>${h(t)}</li>`).join('')}</ul><p class="gd-why"><b>${G.lang === 'en' ? 'Why IEG leads' : '아이지가 앞서는 이유'}</b> ${h(p.why)}</p></article>`).join('');
+    if (x.steps) b += `<ol class="gd-steps">${x.steps.map((st, k) => `<li><span class="gd-no">STEP ${k + 1}</span><h3>${h(st.h)}</h3><p>${h(st.p)}</p></li>`).join('')}</ol>`;
+    if (x.glossary) b += `<dl class="gd-glo">${x.glossary.map(([t, d]) => `<div><dt>${h(t)}</dt><dd>${h(d)}</dd></div>`).join('')}</dl>`;
     if (x.table) b += `<div class="gd-tbl"><table><thead><tr>${x.table.head.map(t => `<th scope="col">${h(t)}</th>`).join('')}</tr></thead><tbody>${x.table.rows.map(r => `<tr><th scope="row">${h(r[0])}</th><td class="is-ieg">${h(r[1])}</td><td>${h(r[2])}</td></tr>`).join('')}</tbody></table></div>`;
     b += `</section>\n`;
   }
   b += `<section class="gd-sec" id="faq"><h2>${h(G.faqTitle)}</h2><p class="gd-sub">${h(G.faqSub)}</p>
-<div class="gd-faq">${G.faq.map(([q, a]) => `<details><summary><h3>${h(q)}</h3></summary><p>${h(a)}</p></details>`).join('')}</div></section>
+${G.faqGroups.map(gr => `<h3 class="gd-faq-g">${h(gr.g)} <small>${gr.items.length}</small></h3><div class="gd-faq">${gr.items.map(([q, a]) => `<details><summary><h4>${h(q)}</h4></summary><p>${h(a)}</p></details>`).join('')}</div>`).join('')}</section>
 <section class="gd-sec" id="keywords"><h2>${h(G.kwTitle)}</h2><ul class="gd-kw">${G.keywords.map(k => `<li>${h(k)}</li>`).join('')}</ul></section>
 <section class="gd-end"><h2>${h(G.cta2.h)}</h2><p>${h(G.cta2.p)}</p><div class="gd-cta">${G.hero.cta.slice(0, 2).map((c, k) => `<a class="ieg-btn${k === 0 ? ' is-main' : ''}" href="${c.u}" target="_blank" rel="noopener">${h(c.t)} ↗</a>`).join('')}</div></section>
 <p class="gd-src"><b>${h(G.srcTitle)}</b> ${G.src}</p>

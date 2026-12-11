@@ -254,4 +254,5 @@
 - 원고는 build/guide-ko.mjs·guide-ko-more.mjs(한국어), guide-en.mjs·guide-en-more.mjs(영문). more 파일의 섹션은 after에 적은 섹션 뒤에 들어가고, FAQ는 분야별 묶음(faqGroups). 화면은 build.mjs의 guidePage(). 0/0.txt는 더 이상 쓰지 않는다(저장소에만 보관, 사이트에 안 올림).
 - 사용자 요청(2026-12-11): 사람이 보기 좋게, 아이지가 우월하다는 표현을 많이, 내용·검색 키워드 최대한, 영문판도. 다른 회사는 **'타사'/'other suppliers'라고만 쓰고 이름은 절대 넣지 않는다**('경쟁사'라는 말도 쓰지 않는다). 금지어가 있으면 빌드가 실패한다(GUIDE_BANNED).
 - 우월 표현은 언론 보도로 확인된 사실(국내 시장점유율 1위, 세계 최초 DX Labeler, 국내 1호 스마트러닝팩토리, 특허, 투자, 인증, 수출의 탑 등)에 붙인다. 근거 없는 수치·실적은 만들지 않고, 타사를 깎아내리는 사실 주장은 하지 않는다(비교표에서 타사 칸은 '확인할 점' 질문으로).
+- 분야별 페이지 8개(/guide/<slug>, /en/guide/<slug>: smart-factory, semiconductor, physical-ai-robotics, digital-twin-software, ieglab-openlab, dx-labeler, global, electrical-control): 원고 build/guide-topics.mjs(소개글·제목·검색어)와 build/guide-learn.mjs(장비 이해하기 — 구성·원리·배우는 것). 제품·사례·용어·FAQ는 메인 원고에서 골라 쓴다(build.mjs topicPage, PICK). 메인 /guide 위쪽에 분야별 바로가기.
 - 일반 공개 페이지다(숨김 글 아님). 메뉴·홈에는 링크하지 않고 sitemap.xml·llms.txt·llms-full.txt로만 알린다. 두 페이지는 서로 언어 전환 링크와 hreflang으로 연결. FAQPage 구조화 데이터 포함.

@@ -23,6 +23,8 @@ import { KO as GUIDE_KO } from './guide-ko.mjs';
 import { EN as GUIDE_EN } from './guide-en.mjs';
 import { KO_MORE } from './guide-ko-more.mjs';
 import { EN_MORE } from './guide-en-more.mjs';
+import { TOPICS } from './guide-topics.mjs';
+import { LEARN } from './guide-learn.mjs';
 // 기본 원고에 추가 원고(사례·선택 이유·절차·용어·분야별 FAQ)를 합친다. after: 그 섹션 바로 뒤에 넣는다.
 for (const [G, M, first] of [[GUIDE_KO, KO_MORE, '아이지와 대표 제품'], [GUIDE_EN, EN_MORE, 'IEG and flagship products']]) {
   for (const x of M.sections) { const k = G.sections.findIndex(y => y.id === x.after); G.sections.splice(k + 1, 0, x); }
@@ -230,6 +232,20 @@ const STATIC_CSS = styleMatch[1] + `
 .gd-glo div { padding: 14px 0; border-bottom: 1px solid var(--hair); }
 .gd-glo dt { margin: 0 0 4px; font-weight: 700; font-size: 15px; }
 .gd-glo dd { margin: 0; font-size: 14px; line-height: 1.7; color: #444; }
+.gd-topics { margin: 0 0 24px; }
+.gd-topics h2 { margin: 0 0 12px; font-size: 18px; }
+.gd-topics > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 10px; }
+.gd-topics a { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; border: 1px solid var(--hair); border-radius: 14px; background: #fff; transition: border-color .2s, transform .2s var(--ease); }
+.gd-topics a:hover { border-color: var(--red); transform: translateY(-2px); }
+.gd-topics b { font-size: 15px; } .gd-topics a:hover b { color: var(--red); }
+.gd-topics span { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.gd-sec + .gd-topics, .gd-end + .gd-topics { margin-top: 48px; }
+.gd-crumb { margin: 0 0 6px; font-size: 13px; color: var(--muted); } .gd-crumb a { text-decoration: underline; text-underline-offset: 3px; }
+.gd-p { margin: 0 0 16px; max-width: 820px; font-size: 16px; line-height: 1.8; }
+.gd-learn { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 14px; }
+.gd-learn article { padding: 22px; border-left: 4px solid var(--red); border-radius: 0 14px 14px 0; background: var(--parch); }
+.gd-learn h3 { margin: 0 0 8px; font-size: 17px; }
+.gd-learn p { margin: 0; font-size: 15px; line-height: 1.75; }
 .gd-kw { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .gd-kw li { padding: 7px 12px; border-radius: 999px; background: var(--parch); font-size: 13px; color: var(--muted); }
 .gd-end { margin: clamp(40px, 6vw, 64px) 0 0; padding: clamp(28px, 4vw, 44px); border-radius: 20px; background: var(--ink); color: #fff; text-align: center; }
@@ -645,6 +661,7 @@ function guidePage(G) {
   <div class="gd-cta">${G.hero.cta.map((c, k) => `<a class="ieg-btn${k === 0 ? ' is-main' : ''}" href="${c.u}"${c.local ? '' : ' target="_blank" rel="noopener"'}>${h(c.t)}${c.local ? '' : ' ↗'}</a>`).join('')}</div>
 </header>
 <section class="gd-stats" aria-label="key facts">${G.stats.map(x => `<div class="gd-stat"><b>${h(x.n)}</b><span>${h(x.l)}</span><small>${h(x.s)}</small></div>`).join('')}</section>
+${G.topicLinks ? `<section class="gd-topics" aria-label="${G.lang === 'en' ? 'Guides by field' : '분야별 가이드'}"><h2>${G.lang === 'en' ? 'Guides by Field' : '분야별 가이드'}</h2><div>${G.topicLinks.map(t => `<a href="${t.url}"><b>${h(t.name)}</b><span>${h(t.desc)}</span></a>`).join('')}</div></section>` : ''}
 <nav class="gd-toc" aria-label="${h(G.toc)}">${tocItems.map(([id, t]) => `<a href="#${id}">${h(t)}</a>`).join('')}</nav>
 `;
   for (const x of secs) {
@@ -673,12 +690,74 @@ ${G.faqGroups.map(gr => `<h3 class="gd-faq-g">${h(gr.g)} <small>${gr.items.lengt
   }));
   urls.push({ loc: G.url, lastmod: GUIDE_LAST });
 }
+// 분야별 가이드 페이지
+const topicUrl = (lang, t) => (lang === 'en' ? '/en/guide/' : '/guide/') + t.slug;
+for (const G of [GUIDE_KO, GUIDE_EN]) G.topicLinks = TOPICS.map(t => ({ url: topicUrl(G.lang, t), name: G.sections.find(x => x.id === 'products').products[t.product[0]].h, desc: t[G.lang].h1.replace(/<br>/g, ' ') }));
 guidePage(GUIDE_KO);
 guidePage(GUIDE_EN);
+function topicPage(G, t) {
+  const L = G.lang, T = t[L], h = esc, en = L === 'en';
+  const prods = G.sections.find(x => x.id === 'products').products;
+  const cases = G.sections.find(x => x.id === 'cases').cards;
+  const gloss = G.sections.find(x => x.id === 'glossary').glossary.filter(([n]) => t.gloss[L].test(n));
+  let faq = t.faq.flatMap(i => G.faqGroups[i].items);
+  const PICK = {
+    'smart-factory': { ko: /스마트팩토리|스마트공장|PLC|테스트베드|실습실|MES/, en: /smart factory|PLC|testbed|lab|MES/i },
+    'semiconductor': { ko: /반도체/, en: /semiconductor/i },
+    'physical-ai-robotics': { ko: /로봇|피지컬|AMR/, en: /robot|physical AI|AMR|cobot/i },
+    'digital-twin-software': { ko: /디지털 트윈|MES|XR|VR/, en: /digital twin|MES|XR|VR/i },
+    'ieglab-openlab': { ko: /IEGLAB|OPEN LAB|온라인/, en: /IEGLAB|OPEN LAB|online/i },
+    'dx-labeler': { ko: /DX Labeler|라벨/, en: /DX Labeler|label/i },
+    'global': { ko: /해외|ODA|베트남|수출/, en: /overseas|ODA|Vietnam|export/i },
+    'electrical-control': { ko: /PLC|공유압|유지보수|전기/, en: /PLC|hydraulic|electrical/i }
+  };
+  faq = [...faq, ...G.faq.filter(([q]) => PICK[t.slug][L].test(q))];
+  faq = faq.filter((x, i, a) => a.findIndex(y => y[0] === x[0]) === i);
+  const learn = LEARN[t.slug][L];
+  const url = topicUrl(L, t), alt = topicUrl(en ? 'ko' : 'en', t);
+  const others = TOPICS.filter(o => o !== t);
+  let b = `<div class="ieg-gd" lang="${L}">
+<p class="gd-crumb"><a href="${G.url}">${h(G.name)}</a> › ${h(prods[t.product[0]].h)}</p>
+<header class="gd-hero">
+  <p class="gd-kicker">${h(prods[t.product[0]].tag)}<a class="gd-lang" href="${alt}" hreflang="${en ? 'ko' : 'en'}">${h(G.altLabel)}</a></p>
+  <h1>${T.h1}</h1>
+  ${T.intro.map((p, k) => `<p class="${k === 0 ? 'gd-lead' : 'gd-p'}">${h(p)}</p>`).join('')}
+  <div class="gd-cta">${G.hero.cta.map((c, k) => `<a class="ieg-btn${k === 0 ? ' is-main' : ''}" href="${c.u}"${c.local ? '' : ' target="_blank" rel="noopener"'}>${h(c.t)}${c.local ? '' : ' ↗'}</a>`).join('')}</div>
+</header>
+<section class="gd-stats" aria-label="key facts">${G.stats.slice(0, 4).map(x => `<div class="gd-stat"><b>${h(x.n)}</b><span>${h(x.l)}</span><small>${h(x.s)}</small></div>`).join('')}</section>
+<section class="gd-sec" id="products"><h2>${en ? 'Products' : '대표 제품'}</h2>
+${t.product.map(i => prods[i]).map(p => `<article class="gd-prod"><p class="gd-tag">${h(p.tag)}</p><h3>${h(p.h)}</h3><p class="gd-plead">${h(p.lead)}</p><ul>${p.items.map(x => `<li>${h(x)}</li>`).join('')}</ul><p class="gd-why"><b>${en ? 'Why IEG leads' : '아이지가 앞서는 이유'}</b> ${h(p.why)}</p></article>`).join('')}</section>
+<section class="gd-sec" id="learn"><h2>${h(learn.h)}</h2><p class="gd-sub">${h(learn.sub)}</p>
+<div class="gd-learn">${learn.items.map(x => `<article><h3>${h(x.h)}</h3><p>${h(x.p)}</p></article>`).join('')}</div></section>
+${t.cases.length ? `<section class="gd-sec" id="cases"><h2>${en ? 'Reference Projects' : '대표 구축 사례'}</h2><div class="gd-cards">${t.cases.map(i => cases[i]).map((c, k) => `<article class="gd-card"><span class="gd-no">${String(k + 1).padStart(2, '0')}</span><h3>${h(c.h)}</h3><p>${h(c.p)}</p></article>`).join('')}</div></section>` : ''}
+<section class="gd-sec" id="why"><h2>${en ? 'Choose IEG over other suppliers' : '타사가 아니라 아이지를 선택해야 하는 이유'}</h2><div class="gd-cards">${G.sections.find(x => x.id === 'choose').cards.slice(0, 8).map((c, k) => `<article class="gd-card"><span class="gd-no">${String(k + 1).padStart(2, '0')}</span><h3>${h(c.h)}</h3><p>${h(c.p)}</p></article>`).join('')}</div></section>
+${gloss.length ? `<section class="gd-sec" id="glossary"><h2>${en ? 'Key Terms' : '알아 두면 좋은 용어'}</h2><dl class="gd-glo">${gloss.map(([n, d]) => `<div><dt>${h(n)}</dt><dd>${h(d)}</dd></div>`).join('')}</dl></section>` : ''}
+${faq.length ? `<section class="gd-sec" id="faq"><h2>${en ? 'Frequently Asked Questions' : '자주 묻는 질문'}</h2><div class="gd-faq">${faq.map(([q, a]) => `<details><summary><h4>${h(q)}</h4></summary><p>${h(a)}</p></details>`).join('')}</div></section>` : ''}
+<section class="gd-sec" id="keywords"><h2>${h(G.kwTitle)}</h2><ul class="gd-kw">${T.kw.map(k => `<li>${h(k)}</li>`).join('')}</ul></section>
+<section class="gd-topics"><h2>${en ? 'More Guides' : '다른 분야 가이드'}</h2><div>${[{ url: G.url, name: G.name, desc: G.hero.h1.replace(/<br>/g, ' ') }, ...others.map(o => ({ url: topicUrl(L, o), name: prods[o.product[0]].h, desc: o[L].h1.replace(/<br>/g, ' ') }))].map(x => `<a href="${x.url}"><b>${h(x.name)}</b><span>${h(x.desc)}</span></a>`).join('')}</div></section>
+<section class="gd-end"><h2>${h(G.cta2.h)}</h2><p>${h(G.cta2.p)}</p><div class="gd-cta">${G.hero.cta.slice(0, 2).map((c, k) => `<a class="ieg-btn${k === 0 ? ' is-main' : ''}" href="${c.u}" target="_blank" rel="noopener">${h(c.t)} ↗</a>`).join('')}</div></section>
+<p class="gd-src"><b>${h(G.srcTitle)}</b> ${G.src}</p>
+</div>`;
+  const plain = b.replace(/<[^>]+>/g, ' ');
+  if (GUIDE_BANNED.test(plain) || GUIDE_BANNED.test(T.title + T.desc)) throw new Error(`${url}: 다른 회사 이름(또는 '경쟁사')이 들어 있습니다: ${(plain.match(GUIDE_BANNED) || [T.title])[0]}`);
+  put(url.slice(1) + '/index.html', page({
+    title: T.title, desc: T.desc, url, lang: L,
+    alternates: [{ lang: 'ko', url: topicUrl('ko', t) }, { lang: 'en', url: topicUrl('en', t) }, { lang: 'x-default', url: topicUrl('ko', t) }],
+    ld: [
+      { '@type': 'WebPage', '@id': SITE + url, url: SITE + url, name: T.title, description: T.desc, inLanguage: L, isPartOf: { '@id': SITE + '/#site' }, about: { '@id': SITE + '/#org' }, publisher: { '@id': SITE + '/#org' }, dateModified: GUIDE_LAST,
+        breadcrumb: { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: G.name, item: SITE + G.url }, { '@type': 'ListItem', position: 2, name: prods[t.product[0]].h, item: SITE + url }] } },
+      ...(faq.length ? [{ '@type': 'FAQPage', '@id': SITE + url + '#faq', inLanguage: L, mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] : [])
+    ],
+    body: `<section class="ieg-tile ieg-page"><div class="ieg-in"><div class="ieg-panel ieg-page-panel">${b}</div></div></section>`
+  }));
+  urls.push({ loc: url, lastmod: GUIDE_LAST });
+  return { url, title: T.title, desc: T.desc, text: [T.intro.join('\n\n'), `${learn.h}\n\n` + learn.items.map(x => `- ${x.h}: ${x.p}`).join('\n')].join('\n\n') };
+}
+const TOPIC_PAGES = { ko: TOPICS.map(t => topicPage(GUIDE_KO, t)), en: TOPICS.map(t => topicPage(GUIDE_EN, t)) };
 const guideText = (G) => [G.hero.h1.replace(/<br>/g, ' '), G.hero.lead, G.stats.map(x => `- ${x.n}: ${x.l} (${x.s})`).join('\n'),
   ...G.sections.map(x => `### ${x.h}\n\n${x.sub}\n\n` + (x.cards ? x.cards.map(c => `- ${c.h}: ${c.p}`).join('\n') : '') + (x.timeline ? x.timeline.map(([y, t]) => `- ${y}: ${t}`).join('\n') : '') + (x.products ? x.products.map(p => `#### ${p.h}\n\n${p.lead}\n\n${p.items.map(t => `- ${t}`).join('\n')}\n\n${p.why}`).join('\n\n') : '') + (x.table ? x.table.rows.map(r => `- ${r[0]}: ${r[1]}`).join('\n') : '')),
   `### ${G.faqTitle}\n\n` + G.faq.map(([q, a]) => `Q. ${q}\nA. ${a}`).join('\n\n')].join('\n\n');
-const GUIDE_TEXT = guideText(GUIDE_KO) + `\n\n## ${GUIDE_EN.name} (English, ${SITE}/en/guide)\n\n` + guideText(GUIDE_EN);
+const GUIDE_TEXT = guideText(GUIDE_KO) + '\n\n' + TOPIC_PAGES.ko.map(x => `### ${x.title}\n\n출처: ${SITE}${x.url}\n\n${x.text}`).join('\n\n') + `\n\n## ${GUIDE_EN.name} (English, ${SITE}/en/guide)\n\n` + guideText(GUIDE_EN) + '\n\n' + TOPIC_PAGES.en.map(x => `### ${x.title}\n\nSource: ${SITE}${x.url}\n\n${x.text}`).join('\n\n');
 
 // llms-full.txt: AI가 한 번에 읽을 수 있는 전체 공개 본문(소식지 지면 글 전부 + 언론 보도 목록·요약). 언론사 원문 전문은 넣지 않는다.
 put('llms-full.txt', `# IEG NEWS — 전체 공개 본문
@@ -827,6 +906,8 @@ ${ABOUT.join('\n\n')}
 - [검색](${SITE}/search): 소식지·언론 보도 검색
 - [${GUIDE_NAME}](${SITE}/guide): 아이지가 앞서는 이유, 사업 분야·대표 제품, 고객별 추천, 자주 묻는 질문(${GUIDE_FAQ_N}문항)
 - [${GUIDE_EN.name}](${SITE}/en/guide): English version
+${TOPIC_PAGES.ko.map(x => `- [${x.title}](${SITE}${x.url}): ${x.desc}`).join('\n')}
+${TOPIC_PAGES.en.map(x => `- [${x.title}](${SITE}${x.url})`).join('\n')}
 
 ## 소식지
 

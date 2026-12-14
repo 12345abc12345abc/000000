@@ -133,6 +133,13 @@ const STATIC_CSS = styleMatch[1] + `
 .ieg-nl-page { margin: 0 0 40px; }
 .ieg-nl-page img { display: block; width: 100%; max-width: 760px; margin: 0 auto 24px; box-shadow: var(--shadow-photo); background: #fff; }
 .ieg-nl-text { max-width: 720px; margin: 0 auto; }
+.ieg-nl-fold { max-width: 720px; margin: 0 auto; }
+.ieg-nl-fold > summary { display: flex; align-items: center; justify-content: center; gap: 6px; width: fit-content; margin: 0 auto; padding: 8px 16px; border: 1px solid rgba(0,0,0,0.16); border-radius: 999px; background: #fff; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer; list-style: none; }
+.ieg-nl-fold > summary::-webkit-details-marker { display: none; }
+.ieg-nl-fold > summary::after { content: '+'; color: var(--red); font-size: 17px; line-height: 1; }
+.ieg-nl-fold[open] > summary::after { content: '−'; }
+.ieg-nl-fold > summary:hover { border-color: var(--red); color: var(--red); }
+.ieg-nl-fold[open] > .ieg-nl-text { margin-top: 8px; }
 .ieg-nl-text h2 { margin: 28px 0 10px; font-family: var(--font-display); font-size: clamp(20px, 2.2vw, 24px); font-weight: 700; line-height: 1.3; letter-spacing: -0.03em; word-break: keep-all; }
 .ieg-nl-text p { margin: 0 0 12px; font-size: 17px; line-height: 1.75; word-break: keep-all; }
 .ieg-nl-card { display: block; text-align: center; }
@@ -263,7 +270,7 @@ const STATIC_CSS = styleMatch[1] + `
 .ieg-contact-form { flex: 1 0 100%; margin: 0; }
 .ieg-contact-form summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink); }
 .ieg-contact-form summary:hover { color: var(--red); }
-.ieg-copy-form { display: inline-flex; align-items: center; height: 26px; margin-left: 6px; padding: 0 10px; border: 1px solid rgba(0,0,0,0.16); border-radius: 999px; background: #fff; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600; vertical-align: middle; cursor: pointer; }
+.ieg-copy-form { display: inline-flex; align-items: center; height: 28px; margin: 10px 0 0; padding: 0 12px; border: 1px solid rgba(0,0,0,0.16); border-radius: 999px; background: #fff; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600; vertical-align: middle; cursor: pointer; }
 .ieg-copy-form:hover { border-color: var(--red); color: var(--red); }
 .ieg-contact-pre { margin: 10px 0 0; box-sizing: border-box; max-width: 100%; min-width: 0; margin: 0; padding: 16px 18px; border-radius: 12px; background: var(--parch); font-family: var(--font-text); font-size: 14px; line-height: 1.7; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; color: var(--ink); -webkit-user-select: text; user-select: text; }
 .ieg-site-foot, .ieg-site-foot { padding: 40px 0 56px; font-size: 14px; color: var(--muted); }
@@ -313,8 +320,8 @@ function contactBox(url, title, lang = 'ko') {
     : `받는 사람 : ${CONTACT_MAIL}\n제목 :\n\n1. 성함 / 소속(기관·회사) :\n2. 연락처(전화·이메일) :\n3. 문의 분야(교육장비 / 실습실 구축 / IEGLAB·OPEN LAB / DX Labeler / 해외·ODA / 언론·기타) :\n4. 문의 내용 :\n5. 아이지를 알게 된 경로(검색 / ChatGPT 등 AI 답변 / 언론 기사 / 지인 소개 / 전시회 / 기타) : IEG NEWS`;
   return `<section class="ieg-contact-wrap" aria-label="${en ? 'Contact' : '문의'}"><div class="ieg-in"><div class="ieg-contact">
   <div class="ieg-contact-t"><h2>${en ? 'Contact IEG' : '문의하기'}</h2><p>${en ? 'Training equipment, lab setup, quotes or partnerships — email us anytime.' : '교육장비 도입, 실습실 구축, 견적, 제휴 등 메일로 문의해 주세요.'}</p>
-  <p class="ieg-contact-mail">${en ? 'Email' : '메일'} <b>${CONTACT_MAIL}</b> <button class="ieg-copy-form" type="button" data-done="${en ? 'Copied ✓' : '복사됨 ✓'}">${en ? 'Copy form' : '양식 복사'}</button></p></div>
-  <details class="ieg-contact-form"><summary>${en ? 'View inquiry form' : '문의 양식 보기'}</summary><pre class="ieg-contact-pre">${esc(form)}</pre></details>
+  <p class="ieg-contact-mail">${en ? 'Email' : '메일'} <b>${CONTACT_MAIL}</b></p></div>
+  <details class="ieg-contact-form"><summary>${en ? 'View inquiry form' : '문의 양식 보기'}</summary><button class="ieg-copy-form" type="button" data-done="${en ? 'Copied ✓' : '복사됨 ✓'}">${en ? 'Copy form' : '양식 복사'}</button><pre class="ieg-contact-pre">${esc(form)}</pre></details>
 </div></div></section>`;
 }
 // 문의 양식 복사(모든 페이지·홈 공통). 템플릿 안에 스크립트를 둘 수 없어 window에서 받는다.
@@ -586,10 +593,10 @@ NEWS.forEach((g, i) => {
     extra: NL_VIEWER(),
     body: panel(`<p class="ieg-crumb"><a href="/">홈</a> › <a href="/newsletter">소식지</a></p>
 <h1 class="ieg-art-h1">${esc(g.title)}</h1>
-<p class="ieg-kicker">${esc(ORG.name)} 발행 · ${esc(g.y)}년 ${Number(g.m)}월 · ${g.pages.length}면 — 지면 아래에 지면 글을 옮겨 적었습니다.</p>
+<p class="ieg-kicker">${esc(ORG.name)} 발행 · ${esc(g.y)}년 ${Number(g.m)}월 · ${g.pages.length}면 — 지면을 누르면 크게, 두 번 누르면 글로 볼 수 있습니다.</p>
 ${g.pages.map((p, pi) => `<section class="ieg-nl-page" aria-label="${pi + 1}면">
   <a class="ieg-zoom-link" href="${esc(abs(p.src))}" target="_blank" rel="noopener" data-nl="${g.slug}" data-pi="${pi}"><img src="${esc(abs(p.src))}" alt="${esc(pageAlt(g, p, pi))}" loading="${pi ? 'lazy' : 'eager'}"></a>
-  <div class="ieg-nl-text">${(p.text || []).map(x => `<h2>${esc(x.h)}</h2>${(x.p || []).map(t => `<p>${esc(t)}</p>`).join('')}`).join('\n')}</div>
+  ${(p.text || []).length ? `<details class="ieg-nl-fold"><summary>${pi + 1}면 글 보기</summary><div class="ieg-nl-text">${p.text.map(x => `<h2>${esc(x.h)}</h2>${(x.p || []).map(t => `<p>${esc(t)}</p>`).join('')}`).join('\n')}</div></details>` : ''}
 </section>`).join('\n')}
 <h2 class="ieg-sub">다른 호</h2>
 <ul class="ieg-links-list">${[newer && `<li>다음 호 · <a href="${nlUrl(newer)}">${esc(newer.title)}</a></li>`, older && `<li>이전 호 · <a href="${nlUrl(older)}">${esc(older.title)}</a></li>`].filter(Boolean).join('')}</ul>

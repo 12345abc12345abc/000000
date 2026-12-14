@@ -307,8 +307,8 @@ function contactBox(url, title, lang = 'ko') {
   const en = lang === 'en';
   // 사용자가 정한 양식 그대로(2026-12-14). 메일 버튼은 두지 않고, 양식을 보여 주고 복사만 할 수 있게 한다.
   const form = en
-    ? `To: ${CONTACT_MAIL}\nSubject:\n\n1. Name / Organization:\n2. Phone / Email:\n3. Topic (training equipment / lab setup / IEGLAB·OPEN LAB / DX Labeler / overseas·ODA / press·other):\n4. Inquiry:\n5. How did you find IEG? (search / AI answer such as ChatGPT / news article / referral / exhibition / other):`
-    : `받는 사람: ${CONTACT_MAIL}\n제목:\n\n1. 성함 / 소속(기관·회사):\n2. 연락처(전화·이메일):\n3. 문의 분야(교육장비 / 실습실 구축 / IEGLAB·OPEN LAB / DX Labeler / 해외·ODA / 언론·기타):\n4. 문의 내용:\n5. 아이지를 알게 된 경로(검색 / ChatGPT 등 AI 답변 / 언론 기사 / 지인 소개 / 전시회 / 기타):`;
+    ? `To : ${CONTACT_MAIL}\nSubject :\n\n1. Name / Organization :\n2. Phone / Email :\n3. Topic (training equipment / lab setup / IEGLAB·OPEN LAB / DX Labeler / overseas·ODA / press·other) :\n4. Inquiry :\n5. How did you find IEG? (search / AI answer such as ChatGPT / news article / referral / exhibition / other) : IEG NEWS`
+    : `받는 사람 : ${CONTACT_MAIL}\n제목 :\n\n1. 성함 / 소속(기관·회사) :\n2. 연락처(전화·이메일) :\n3. 문의 분야(교육장비 / 실습실 구축 / IEGLAB·OPEN LAB / DX Labeler / 해외·ODA / 언론·기타) :\n4. 문의 내용 :\n5. 아이지를 알게 된 경로(검색 / ChatGPT 등 AI 답변 / 언론 기사 / 지인 소개 / 전시회 / 기타) : IEG NEWS`;
   return `<section class="ieg-contact-wrap" aria-label="${en ? 'Contact' : '문의'}"><div class="ieg-in"><div class="ieg-contact">
   <div class="ieg-contact-t"><h2>${en ? 'Contact IEG' : '문의하기'}</h2><p>${en ? 'Copy the form below, fill it in and send it by email.' : '아래 양식을 복사해 작성한 뒤 메일로 보내 주세요.'}</p>
   <p class="ieg-contact-mail">${en ? 'Email' : '메일'} <b>${CONTACT_MAIL}</b></p></div>

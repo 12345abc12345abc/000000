@@ -683,7 +683,8 @@ put('search/index.html', page({
 // 다른 회사 이름은 절대 쓰지 않는다('타사' / 'other suppliers'). 빌드가 금지어를 검사한다.
 const GUIDE_NAME = GUIDE_KO.name;
 const GUIDE_FAQ_N = GUIDE_KO.faq.length;
-const GUIDE_LAST = [path.join(ROOT, 'build', 'guide-ko.mjs'), path.join(ROOT, 'build', 'guide-en.mjs')].map(f => fs.statSync(f).mtime.toISOString().slice(0, 10)).sort().pop();
+// 가이드 원고를 실제로 고친 날. 원고(guide-*.mjs)를 고칠 때만 바꾼다 — 파일 시각을 쓰면 배포할 때마다 '오늘 수정'이 돼 사이트맵 날짜를 구글이 믿지 않게 된다.
+const GUIDE_LAST = '2026-12-14';
 const GUIDE_BANNED = /festo|smc|rexroth|bosch|엔시스|nsys|영일교육|youngil|테크맥스|techmax|에이원테크|aone tech|경쟁사|competitor/i;
 const GUIDE_ALTS = [{ lang: 'ko', url: '/guide' }, { lang: 'en', url: '/en/guide' }, { lang: 'x-default', url: '/guide' }];
 function guidePage(G) {

@@ -141,5 +141,5 @@ export const EN = {
   srcTitle: 'Sources',
   src: 'All figures and facts on this page are drawn from published press coverage. See the article list on <a href="/press">Press</a> (Korean). Official information: <a href="https://www.ieg.kr/" target="_blank" rel="noopener">www.ieg.kr</a>',
   toc: 'Contents',
-  cta2: { h: 'Set the next standard in technical training — start with IEG', p: 'Lab construction, curriculum design and online learning — with the most proven partner.' }
+  cta2: { h: 'Tomorrow’s technology, in today’s classroom', p: 'Lab construction, curriculum design and online learning — with the most proven partner.' }
 };

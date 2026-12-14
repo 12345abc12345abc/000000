@@ -271,3 +271,12 @@
 - 가이드 페이지 사이트맵 날짜는 build.mjs의 GUIDE_LAST(고정 날짜)다. 가이드 원고를 고치면 이 날짜도 바꾼다(파일 시각을 쓰면 배포마다 '오늘 수정'이 돼 구글이 사이트맵 날짜를 믿지 않는다).
 - (2026-12-14, 사용자 결정) 가이드가 구글에 안 잡히는 문제: 다른 페이지에서 링크가 하나도 없어서였다. 모든 빌드 페이지 맨 아래(하단 바로가기 끝, 가운데)와 홈 맨 아래(문의 상자 아래)에 작지만 읽히는(11px, 하단 바로가기와 같은 회색, 마우스를 올려도 강조 없음) '기술교육장비 가이드'(/guide) 링크를 둔다(사용자 요청: 아주 작게). 가이드 페이지의 '이런 검색어로 찾으셨나요?' 검색어 나열은 키워드 남용으로 보일 수 있어 뺐다 — 다시 넣지 않는다.
 - 가이드 링크를 1px·흰 글씨처럼 사람이 못 보게 만들지 않는다 — 구글 스팸 정책의 '숨겨진 링크'라 사이트 전체 순위에 해가 된다. 사용자도 '숨겨진 링크로 읽히지 않게' 하라고 정했다(2026-12-14).
+
+## SEO·GEO·AEO 종합 정비 (2026-12-14, 사용자 지시서)
+- **사실과 출처**: build/facts.mjs의 FACTS = 언론 보도로 확인된 사실만(적용 범위·시점·출처 기사). 빌드가 출처 기사(보도일+매체(+제목 일부))를 기사 목록에서 찾지 못하면 실패한다. /guide 맨 앞 '확인 가능한 사실과 출처' 표, 분야별 페이지 '한눈에 보기'(TOPIC_SUMMARY: 무엇인가·교육 내용·적합 기관 + 관련 제품·도입 사례·검증 가능한 차별점과 출처), llms.txt, JSON-LD citation에 쓴다. 출처 없는 사실은 넣지 않는다.
+- **robots.txt**: Googlebot, Bingbot, Yeti, OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User 명시 허용. 학습용(GPTBot, ClaudeBot 등)은 따로 정하지 않음(* = 허용) — 정책 변경은 회사 결정 후.
+- **메타**: 모든 페이지 robots 메타(index, follow, max-image-preview:large …). /search·/404는 noindex, follow(사이트맵에도 없음). 검색엔진 소유 확인 메타는 Vercel 환경변수 GOOGLE_SITE_VERIFICATION / BING_SITE_VERIFICATION / NAVER_SITE_VERIFICATION 값이 있을 때만 들어간다.
+- **구조화 데이터**: Organization(@id SITE/#org, 설립 2009-03, 성남, sameAs ieglab.com), /guide = FAQPage+AboutPage(+citation, BreadcrumbList, 분야 ItemList, 용어 DefinedTermSet), 분야별 = WebPage(+citation, 3단 BreadcrumbList)·FAQPage·DefinedTermSet. Product 스키마는 가격·리뷰가 없어(만들지 않음) 구글 오류가 나므로 쓰지 않는다. 동영상이 없어 VideoObject도 없음.
+- **IndexNow**: 키 파일 /c3f1a7e92b4d4e6f8a0b5c7d9e2f4a61.txt(빌드가 둠, INDEXNOW_KEY로 바꿀 수 있음). build/indexnow.mjs가 실제 사이트맵에서 최근 3일 바뀐 주소를 제출(--all 전체). .github/workflows/indexnow.yml이 Vercel 프로덕션 배포 성공 때 자동 실행.
+- **점검**: build/check.mjs(JSON-LD 문법·내부 링크·canonical 중복·hreflang 상호 연결·사이트맵과 noindex). Vercel buildCommand에 포함 — 문제가 있으면 배포되지 않는다.
+- 글꼴은 Pretendard 동적 부분집합(pretendard-dynamic-subset) — 모양은 같고 내려받는 양이 적다. 홈 <noscript>에 사업 분야·설치 사례와 가이드 링크도 실제 글로 둔다.

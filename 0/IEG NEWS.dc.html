@@ -11,7 +11,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IEG NEWS</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
 <style>
   /* 디자인 시스템: Update/0.txt (Apple 웹 디자인 언어)를 따른다.
      흰 면 / 연회색(parchment) 면 / 짙은 면을 번갈아 쓰고, 배경 장식(무늬·입자·질감)은 없다.
@@ -664,7 +664,7 @@
               <div class="ieg-stack is-n1">
                 <sc-for list="{{ g.stack }}" as="p" hint-placeholder-count="1">
                   <button class="{{ p.cls }}" onClick="{{ p.open }}" aria-label="{{ p.alt }}">
-                    <img src="{{ p.src }}" alt="" loading="lazy">
+                    <img src="{{ p.src }}" alt="{{ p.alt }}" loading="lazy">
                   </button>
                 </sc-for>
               </div>
@@ -722,7 +722,7 @@
           <div class="{{ g.pagesClass }}">
             <sc-for list="{{ g.previews }}" as="p" hint-placeholder-count="1">
               <button class="ieg-sheet" onClick="{{ p.open }}" aria-label="{{ p.alt }}">
-                <img src="{{ p.src }}" alt="" loading="lazy">
+                <img src="{{ p.src }}" alt="{{ p.alt }}" loading="lazy">
               </button>
             </sc-for>
           </div>
@@ -1954,7 +1954,7 @@ class Component extends DCLogic {
     const one = (it, cls, key, hidden) => h('div', {
       key, className: 'ieg-slide' + cls, 'aria-hidden': hidden ? 'true' : undefined
     },
-      h('img', { src: it.img, alt: '', decoding: 'async' }),
+      h('img', { src: it.img, alt: (it.g ? it.g + ' ' : '') + it.t, decoding: 'async' }),
       h('span', { className: 'ieg-slide-txt' },
         it.g ? h('span', { className: 'ieg-slide-group' }, it.g) : null,
         h('span', { className: 'ieg-slide-title' }, it.t),

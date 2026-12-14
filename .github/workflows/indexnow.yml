@@ -1,0 +1,23 @@
+# 프로덕션 배포(Vercel)가 성공하면 바뀐 주소를 IndexNow(Bing·네이버 등)에 제출한다.
+# 직접 실행: Actions 탭 → IndexNow → Run workflow (all=true면 전체 주소)
+name: IndexNow
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      all:
+        description: '사이트맵의 모든 주소 제출'
+        type: boolean
+        default: false
+jobs:
+  submit:
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node build/indexnow.mjs ${{ (github.event_name == 'workflow_dispatch' && inputs.all) && '--all' || '' }}
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}

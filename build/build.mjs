@@ -25,6 +25,7 @@ import { KO_MORE } from './guide-ko-more.mjs';
 import { EN_MORE } from './guide-en-more.mjs';
 import { TOPICS } from './guide-topics.mjs';
 import { LEARN } from './guide-learn.mjs';
+import { FACTS, TOPIC_SUMMARY } from './facts.mjs';
 // 기본 원고에 추가 원고(사례·선택 이유·절차·용어·분야별 FAQ)를 합친다. after: 그 섹션 바로 뒤에 넣는다.
 for (const [G, M, first] of [[GUIDE_KO, KO_MORE, '아이지와 대표 제품'], [GUIDE_EN, EN_MORE, 'IEG and flagship products']]) {
   for (const x of M.sections) { const k = G.sections.findIndex(y => y.id === x.after); G.sections.splice(k + 1, 0, x); }
@@ -63,6 +64,7 @@ function arrayConst(name) {
 const RANK = arrayConst('RANK');
 const ARTICLES = arrayConst('ARTICLES');
 const ISSUES = arrayConst('ISSUES');
+const AREAS = arrayConst('AREAS');
 
 // 기사 요약(원문을 읽고 IEG NEWS가 자체 문장으로 쓴 것). 0/press-summaries.json, 키 = 원문 주소
 const SUMS = JSON.parse(fs.readFileSync(path.join(ROOT, '0', 'press-summaries.json'), 'utf8')).items || {};
@@ -105,7 +107,13 @@ const pressListUrl = (n) => n > 1 ? `/press/${n}` : '/press';
 const nlUrl = (g) => `/newsletter/${g.slug}`;
 const PAGE_COUNT = Math.max(1, Math.ceil(PRESS.length / PER_PAGE));
 const jsonld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
-const ORG_LD = { '@type': 'Organization', '@id': SITE + '/#org', name: ORG.name, alternateName: ORG.brand, url: ORG.url };
+// 기업 정보: 여러 페이지에서 같은 기업으로 묶이도록 @id 하나(SITE/#org). 언론 보도로 확인된 사실만 넣는다.
+// sameAs: 회사가 직접 운영하는 사이트만(공식 SNS 주소는 확인되면 여기에 더한다).
+const ORG_LD = { '@type': 'Organization', '@id': SITE + '/#org', name: ORG.name, alternateName: [ORG.brand, '아이지', 'IEG Co., Ltd.'], url: ORG.url,
+  sameAs: ['https://ieglab.com/'], foundingDate: '2009-03',
+  address: { '@type': 'PostalAddress', addressLocality: '성남시', addressRegion: '경기도', addressCountry: 'KR' },
+  description: '스마트팩토리·반도체·로봇·피지컬 AI·전기전자 기술교육장비와 MES·디지털 트윈·XR 교육 소프트웨어를 개발하는 테크에듀 기업. 온라인 기술교육 플랫폼 IEGLAB.COM과 오프라인 실습 공간 OPEN LAB 운영.',
+  knowsAbout: ['스마트팩토리 교육장비', '반도체 공정 교육장비', '피지컬 AI 교육장비', '협동로봇 교육장비', 'AMR', '디지털 트윈', 'PLC 실습장비', 'MES', 'XR 교육 콘텐츠', '라벨링 자동화'] };
 const SITE_LD = { '@type': 'WebSite', '@id': SITE + '/#site', name: 'IEG NEWS', url: SITE + '/', inLanguage: 'ko', publisher: { '@id': SITE + '/#org' } };
 const crumbs = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + url })) });
 
@@ -227,6 +235,24 @@ const STATIC_CSS = styleMatch[1] + `
 .gd-faq h4::before { content: 'Q. '; color: var(--red); }
 .gd-faq details p { margin: 0 0 18px; padding: 0 4px; font-size: 15px; line-height: 1.75; color: #444; }
 #choose .gd-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.gd-sum { display: grid; gap: 0; margin: 0 0 8px; }
+.gd-sum div { display: grid; grid-template-columns: minmax(120px, 200px) 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--hair); }
+.gd-sum dt { font-weight: 700; font-size: 15px; }
+.gd-sum dd { margin: 0; font-size: 15px; line-height: 1.7; }
+@media (max-width: 560px) { .gd-sum div { grid-template-columns: 1fr; gap: 4px; } }
+.gd-h3 { margin: 26px 0 12px; font-size: 17px; }
+.gd-facts td small { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); font-weight: 400; }
+.gd-facts td a { color: var(--red); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.gd-facts tbody th { width: 20%; }
+@media (max-width: 640px) {
+  .gd-facts table { min-width: 0; }
+  .gd-facts thead { display: none; }
+  .gd-facts tr, .gd-facts th, .gd-facts td { display: block; width: auto !important; }
+  .gd-facts tr { border-bottom: 1px solid var(--hair); }
+  .gd-facts tbody th { padding-bottom: 4px; border: 0; }
+  .gd-facts td { padding-top: 4px; border: 0; }
+  .gd-facts td.is-ieg::before { content: none; }
+}
 .gd-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; counter-reset: s; }
 .gd-steps li { padding: 22px; border-radius: 16px; background: var(--parch); }
 .gd-steps h3 { margin: 0 0 8px; font-size: 17px; }
@@ -290,9 +316,17 @@ if (waveStart < 0 || waveEnd < 0) throw new Error('배경 함수(startDotWave)�
 const WAVE_JS = html.slice(waveStart, waveEnd + 2) + "\n(function(){var c=document.querySelector('.ieg-fx');if(c){try{startDotWave(c);}catch(e){}}})();\n";
 
 // ── 페이지 껍데기 ──
-function headMeta({ title, desc, url, image, type = 'website', ld, lang = 'ko', alternates }) {
+// 검색엔진 소유 확인: Vercel 환경변수에 값을 넣으면 모든 페이지 <head>에 들어간다(값이 없으면 넣지 않는다).
+//  GOOGLE_SITE_VERIFICATION → google-site-verification (구글은 /googlef34efadaefb2b156.html 파일로도 확인돼 있다)
+//  BING_SITE_VERIFICATION → msvalidate.01, NAVER_SITE_VERIFICATION → naver-site-verification
+const VERIFY_META = [['google-site-verification', process.env.GOOGLE_SITE_VERIFICATION], ['msvalidate.01', process.env.BING_SITE_VERIFICATION], ['naver-site-verification', process.env.NAVER_SITE_VERIFICATION]]
+  .filter(([, v]) => v).map(([n, v]) => `<meta name="${n}" content="${esc(v)}">`).join('\n');
+const ROBOTS_INDEX = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+function headMeta({ title, desc, url, image, type = 'website', ld, lang = 'ko', alternates, robots = ROBOTS_INDEX }) {
   return `<title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
+<meta name="robots" content="${robots}">
+${VERIFY_META}
 <link rel="canonical" href="${SITE}${url}">
 <meta property="og:site_name" content="IEG NEWS">
 <meta property="og:locale" content="${lang === 'en' ? 'en_US' : 'ko_KR'}">
@@ -360,15 +394,15 @@ function siteFooter() {
 </footer>`;
 }
 
-function page({ title, desc, url, image, type, ld, active, body, extra, lang = 'ko', alternates }) {
+function page({ title, desc, url, image, type, ld, active, body, extra, lang = 'ko', alternates, robots }) {
   return `<!doctype html>
 <html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-${headMeta({ title, desc, url, image, type, ld, lang, alternates })}
+${headMeta({ title, desc, url, image, type, ld, lang, alternates, robots })}
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
 <link rel="stylesheet" href="/assets/site.css">
 ${ANALYTICS}
 </head>
@@ -484,7 +518,7 @@ PRESS.forEach((a, i) => {
 <h1 class="ieg-art-h1">${esc(a.t)}</h1>
 <div class="ieg-meta"><span class="ieg-date">${esc(dateLabel(a.d))}</span><span class="ieg-media">${esc(a.m)}</span>${a.note ? `<span class="ieg-tag">${esc(a.note)}</span>` : ''}</div>
 <a class="ieg-orig" href="${esc(a.u)}" target="_blank" rel="noopener"><span class="ieg-orig-k">${esc(a.m)} 원문 기사</span><span class="ieg-orig-t">원문 기사 전체 보기</span><span class="ieg-orig-a" aria-hidden="true">↗</span></a>
-${a.img ? `<a href="${esc(a.u)}" target="_blank" rel="noopener" title="${esc(a.m)} 원문 기사 보기"><img class="ieg-art-img" src="${esc(hdImg(a.img))}" alt="${esc(a.m)} 기사 사진: ${esc(a.t)}" referrerpolicy="no-referrer"></a>` : ''}
+${a.img ? `<a href="${esc(a.u)}" target="_blank" rel="noopener" title="${esc(a.m)} 원문 기사 보기"><img class="ieg-art-img" src="${esc(hdImg(a.img))}" fetchpriority="high" decoding="async" alt="${esc(a.m)} 기사 사진: ${esc(a.t)}" referrerpolicy="no-referrer"></a>` : ''}
 ${summaryHtml(a)}
 <a class="ieg-orig is-big" href="${esc(a.u)}" target="_blank" rel="noopener"><span class="ieg-orig-k">${esc(a.m)} 원문 기사</span><span class="ieg-orig-t">원문 기사 전체 보기</span><span class="ieg-orig-a" aria-hidden="true">↗</span></a>
 <div class="ieg-btns"><a class="ieg-btn" href="/press">← 언론 보도 목록</a></div>
@@ -666,7 +700,7 @@ const SEARCH_JS = String.raw`(function(){
     .catch(function () { info.textContent = '검색 자료를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.'; });
 })();`;
 put('search/index.html', page({
-  title: '검색 | IEG NEWS — 소식지 · 언론 보도', desc: `${ORG.name} 소식지와 언론 보도를 검색합니다.`, url: '/search', active: 'search',
+  title: '검색 | IEG NEWS — 소식지 · 언론 보도', desc: `${ORG.name} 소식지와 언론 보도를 검색합니다.`, url: '/search', active: 'search', robots: 'noindex, follow',
   ld: [{ '@type': 'SearchResultsPage', '@id': SITE + '/search', url: SITE + '/search', name: 'IEG NEWS 검색', inLanguage: 'ko', isPartOf: { '@id': SITE + '/#site' } }],
   body: panel(`<div class="ieg-sec-head"><h1>검색</h1><p class="ieg-note">소식지 · 언론 보도</p></div>
 <form class="ieg-search-form" action="/search" method="get" role="search">
@@ -687,11 +721,25 @@ const GUIDE_FAQ_N = GUIDE_KO.faq.length;
 // 가이드 원고를 실제로 고친 날. 원고(guide-*.mjs)를 고칠 때만 바꾼다 — 파일 시각을 쓰면 배포할 때마다 '오늘 수정'이 돼 사이트맵 날짜를 구글이 믿지 않게 된다.
 const GUIDE_LAST = '2026-12-14';
 const GUIDE_BANNED = /festo|smc|rexroth|bosch|엔시스|nsys|영일교육|youngil|테크맥스|techmax|에이원테크|aone tech|경쟁사|competitor/i;
+// 확인 가능한 사실(build/facts.mjs) → 출처 기사(IEG NEWS 기사 페이지·언론사 원문)
+const factSrc = (f) => f.src.map(x => {
+  const a = PRESS.find(a => a.d === x.d && a.m === x.m && (!x.t || a.t.includes(x.t)));
+  if (!a) throw new Error(`사실 '${f.id}'의 출처 기사(${x.d} ${x.m}${x.t ? ' ' + x.t : ''})가 언론 보도 목록에 없습니다`);
+  return a;
+});
+for (const f of FACTS) f.arts = factSrc(f);
+const factRows = (lang, list = FACTS) => list.map(f => {
+  const L = f[lang];
+  return `<tr><th scope="row">${esc(L.k)}</th><td>${esc(L.v)}<small>${esc(L.scope)}</small></td><td>${f.arts.map(a => `<a href="${pressUrl(a)}">${esc(a.m)} ${esc(dateLabel(a.d))}</a>`).join('<br>')}</td></tr>`;
+}).join('');
+const factTable = (lang, list) => `<div class="gd-tbl gd-facts"><table><thead><tr><th scope="col">${lang === 'en' ? 'Fact' : '항목'}</th><th scope="col">${lang === 'en' ? 'Details and scope' : '내용과 적용 범위'}</th><th scope="col">${lang === 'en' ? 'Source (press)' : '출처(언론 보도)'}</th></tr></thead><tbody>${factRows(lang, list)}</tbody></table></div>`;
+const factCitations = (list = FACTS) => [...new Map(list.flatMap(f => f.arts).map(a => [a.u, a])).values()].map(a => ({ '@type': 'NewsArticle', headline: a.t, url: a.u, datePublished: a.d, publisher: { '@type': 'Organization', name: a.m } }));
 const GUIDE_ALTS = [{ lang: 'ko', url: '/guide' }, { lang: 'en', url: '/en/guide' }, { lang: 'x-default', url: '/guide' }];
 function guidePage(G) {
   const h = esc;
   const secs = G.sections;
-  const tocItems = [...secs.map(x => [x.id, x.h]), ['faq', G.faqTitle]];
+  const en = G.lang === 'en';
+  const tocItems = [['facts', en ? 'Verified facts' : '확인 가능한 사실'], ...secs.map(x => [x.id, x.h]), ['faq', G.faqTitle]];
   let b = `<div class="ieg-gd" lang="${G.lang}">
 <header class="gd-hero">
   <p class="gd-kicker">${h(G.hero.kicker)}<a class="gd-lang" href="${G.alt}" hreflang="${G.alt === '/guide' ? 'ko' : 'en'}">${h(G.altLabel)}</a></p>
@@ -702,6 +750,8 @@ function guidePage(G) {
 <section class="gd-stats" aria-label="key facts">${G.stats.map(x => `<div class="gd-stat"><b>${h(x.n)}</b><span>${h(x.l)}</span><small>${h(x.s)}</small></div>`).join('')}</section>
 ${G.topicLinks ? `<section class="gd-topics" aria-label="${G.lang === 'en' ? 'Guides by field' : '분야별 가이드'}"><h2>${G.lang === 'en' ? 'Guides by Field' : '분야별 가이드'}</h2><div>${G.topicLinks.map(t => `<a href="${t.url}"><b>${h(t.name)}</b><span>${h(t.desc)}</span></a>`).join('')}</div></section>` : ''}
 <nav class="gd-toc" aria-label="${h(G.toc)}">${tocItems.map(([id, t]) => `<a href="#${id}">${h(t)}</a>`).join('')}</nav>
+<section class="gd-sec" id="facts"><h2>${en ? 'Verified Facts and Sources' : '확인 가능한 사실과 출처'}</h2><p class="gd-sub">${en ? 'Each fact below is linked to the press coverage it comes from, with its scope and date.' : '아래 내용은 모두 언론 보도로 확인된 사실이며, 적용 범위·시점과 출처 기사를 함께 적었습니다.'}</p>
+${factTable(G.lang)}</section>
 `;
   for (const x of secs) {
     b += `<section class="gd-sec" id="${x.id}"><h2>${h(x.h)}</h2><p class="gd-sub">${h(x.sub)}</p>\n`;
@@ -723,7 +773,15 @@ ${G.faqGroups.map(gr => `<h3 class="gd-faq-g">${h(gr.g)} <small>${gr.items.lengt
   const faqLd = G.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }));
   put(G.url.slice(1) + '/index.html', page({
     title: G.title, desc: G.desc, url: G.url, lang: G.lang, alternates: GUIDE_ALTS,
-    ld: [{ '@type': 'FAQPage', '@id': SITE + G.url, url: SITE + G.url, name: G.name, inLanguage: G.lang, isPartOf: { '@id': SITE + '/#site' }, about: { '@id': SITE + '/#org' }, publisher: { '@id': SITE + '/#org' }, dateModified: GUIDE_LAST, mainEntity: faqLd }],
+    image: SITE + '/uploads/biz/a7-1-cover.jpg',
+    ld: [
+      { '@type': ['FAQPage', 'AboutPage'], '@id': SITE + G.url, url: SITE + G.url, name: G.name, description: G.desc, inLanguage: G.lang, isPartOf: { '@id': SITE + '/#site' }, about: { '@id': SITE + '/#org' }, publisher: { '@id': SITE + '/#org' }, dateModified: GUIDE_LAST,
+        breadcrumb: { '@id': SITE + G.url + '#crumbs' }, citation: factCitations(), mainEntity: faqLd },
+      { ...crumbs([[en ? 'Home' : '홈', '/'], [G.name, G.url]]), '@id': SITE + G.url + '#crumbs' },
+      { '@type': 'ItemList', '@id': SITE + G.url + '#topics', name: en ? 'Guides by field' : '분야별 가이드', itemListElement: (G.topicLinks || []).map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: SITE + t.url })) },
+      ...(secs.find(x => x.glossary) ? [{ '@type': 'DefinedTermSet', '@id': SITE + G.url + '#glossary', name: secs.find(x => x.glossary).h, inLanguage: G.lang,
+        hasDefinedTerm: secs.find(x => x.glossary).glossary.map(([n, d]) => ({ '@type': 'DefinedTerm', name: n, description: d })) }] : [])
+    ],
     body: `<section class="ieg-tile ieg-page"><div class="ieg-in"><div class="ieg-panel ieg-page-panel">${b}</div></div></section>`
   }));
   urls.push({ loc: G.url, lastmod: GUIDE_LAST });
@@ -733,6 +791,8 @@ const topicUrl = (lang, t) => (lang === 'en' ? '/en/guide/' : '/guide/') + t.slu
 for (const G of [GUIDE_KO, GUIDE_EN]) G.topicLinks = TOPICS.map(t => ({ url: topicUrl(G.lang, t), name: G.sections.find(x => x.id === 'products').products[t.product[0]].h, desc: t[G.lang].h1.replace(/<br>/g, ' ') }));
 guidePage(GUIDE_KO);
 guidePage(GUIDE_EN);
+// 분야별 페이지 대표 이미지(공유·검색 미리보기): 회사소개서 사업 분야 사진
+const TOPIC_IMG = { 'smart-factory': 'a3.jpg', 'semiconductor': 'a2.jpg', 'physical-ai-robotics': 'a1.jpg', 'digital-twin-software': 'a6.jpg', 'ieglab-openlab': 'a7-1-cover.jpg', 'dx-labeler': 'a7-1-cover.jpg', 'global': 'a8.jpg', 'electrical-control': 'a5.jpg' };
 function topicPage(G, t) {
   const L = G.lang, T = t[L], h = esc, en = L === 'en';
   const prods = G.sections.find(x => x.id === 'products').products;
@@ -754,6 +814,8 @@ function topicPage(G, t) {
   const learn = LEARN[t.slug][L];
   const url = topicUrl(L, t), alt = topicUrl(en ? 'ko' : 'en', t);
   const others = TOPICS.filter(o => o !== t);
+  const SUM = TOPIC_SUMMARY[t.slug][L];
+  const tFacts = FACTS.filter(f => f.topics.includes(t.slug));
   let b = `<div class="ieg-gd" lang="${L}">
 <p class="gd-crumb"><a href="${G.url}">${h(G.name)}</a> › ${h(prods[t.product[0]].h)}</p>
 <header class="gd-hero">
@@ -763,6 +825,16 @@ function topicPage(G, t) {
   <div class="gd-cta">${G.hero.cta.map((c, k) => `<a class="ieg-btn${k === 0 ? ' is-main' : ''}" href="${c.u}"${c.local ? '' : ' target="_blank" rel="noopener"'}>${h(c.t)}${c.local ? '' : ' ↗'}</a>`).join('')}</div>
 </header>
 <section class="gd-stats" aria-label="key facts">${G.stats.slice(0, 4).map(x => `<div class="gd-stat"><b>${h(x.n)}</b><span>${h(x.l)}</span><small>${h(x.s)}</small></div>`).join('')}</section>
+<section class="gd-sec" id="summary"><h2>${en ? 'At a Glance' : '한눈에 보기'}</h2>
+<dl class="gd-sum">
+  <div><dt>${en ? 'What is it?' : '무엇인가요?'}</dt><dd>${h(SUM.what)}</dd></div>
+  <div><dt>${en ? 'What can be taught?' : '무엇을 교육할 수 있나요?'}</dt><dd>${h(SUM.learn)}</dd></div>
+  <div><dt>${en ? 'Who is it for?' : '어떤 기관·기업에 맞나요?'}</dt><dd>${h(SUM.who)}</dd></div>
+  <div><dt>${en ? 'IEG products' : '아이지의 관련 제품'}</dt><dd>${t.product.map(i => h(prods[i].h)).join(' · ')}: ${h(prods[t.product[0]].items.slice(0, 3).join(' / '))}</dd></div>
+  ${t.cases.length ? `<div><dt>${en ? 'Reference projects' : '도입 사례'}</dt><dd>${t.cases.map(i => h(cases[i].h)).join(' · ')}</dd></div>` : ''}
+</dl>
+${tFacts.length ? `<h3 class="gd-h3">${en ? 'Verifiable differentiators and sources' : '검증 가능한 차별점과 출처'}</h3>${factTable(L, tFacts)}` : ''}
+</section>
 <section class="gd-sec" id="products"><h2>${en ? 'Products' : '대표 제품'}</h2>
 ${t.product.map(i => prods[i]).map(p => `<article class="gd-prod"><p class="gd-tag">${h(p.tag)}</p><h3>${h(p.h)}</h3><p class="gd-plead">${h(p.lead)}</p><ul>${p.items.map(x => `<li>${h(x)}</li>`).join('')}</ul><p class="gd-why"><b>${en ? 'Why IEG leads' : '아이지가 앞서는 이유'}</b> ${h(p.why)}</p></article>`).join('')}</section>
 <section class="gd-sec" id="learn"><h2>${h(learn.h)}</h2><p class="gd-sub">${h(learn.sub)}</p>
@@ -778,17 +850,19 @@ ${faq.length ? `<section class="gd-sec" id="faq"><h2>${en ? 'Frequently Asked Qu
   const plain = b.replace(/<[^>]+>/g, ' ');
   if (GUIDE_BANNED.test(plain) || GUIDE_BANNED.test(T.title + T.desc)) throw new Error(`${url}: 다른 회사 이름(또는 '경쟁사')이 들어 있습니다: ${(plain.match(GUIDE_BANNED) || [T.title])[0]}`);
   put(url.slice(1) + '/index.html', page({
-    title: T.title, desc: T.desc, url, lang: L,
+    title: T.title, desc: T.desc, url, lang: L, image: SITE + '/uploads/biz/' + TOPIC_IMG[t.slug],
     alternates: [{ lang: 'ko', url: topicUrl('ko', t) }, { lang: 'en', url: topicUrl('en', t) }, { lang: 'x-default', url: topicUrl('ko', t) }],
     ld: [
       { '@type': 'WebPage', '@id': SITE + url, url: SITE + url, name: T.title, description: T.desc, inLanguage: L, isPartOf: { '@id': SITE + '/#site' }, about: { '@id': SITE + '/#org' }, publisher: { '@id': SITE + '/#org' }, dateModified: GUIDE_LAST,
-        breadcrumb: { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: G.name, item: SITE + G.url }, { '@type': 'ListItem', position: 2, name: prods[t.product[0]].h, item: SITE + url }] } },
+        ...(tFacts.length ? { citation: factCitations(tFacts) } : {}),
+        breadcrumb: { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: en ? 'Home' : '홈', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: G.name, item: SITE + G.url }, { '@type': 'ListItem', position: 3, name: prods[t.product[0]].h, item: SITE + url }] } },
+      ...(gloss.length ? [{ '@type': 'DefinedTermSet', '@id': SITE + url + '#glossary', name: en ? 'Key Terms' : '알아 두면 좋은 용어', inLanguage: L, hasDefinedTerm: gloss.map(([n, d]) => ({ '@type': 'DefinedTerm', name: n, description: d })) }] : []),
       ...(faq.length ? [{ '@type': 'FAQPage', '@id': SITE + url + '#faq', inLanguage: L, mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] : [])
     ],
     body: `<section class="ieg-tile ieg-page"><div class="ieg-in"><div class="ieg-panel ieg-page-panel">${b}</div></div></section>`
   }));
   urls.push({ loc: url, lastmod: GUIDE_LAST });
-  return { url, title: T.title, desc: T.desc, text: [T.intro.join('\n\n'), `${learn.h}\n\n` + learn.items.map(x => `- ${x.h}: ${x.p}`).join('\n')].join('\n\n') };
+  return { url, title: T.title, desc: T.desc, sum: SUM, text: [T.intro.join('\n\n'), `${en ? 'What is it' : '무엇인가'}: ${SUM.what}\n${en ? 'What can be taught' : '교육 내용'}: ${SUM.learn}\n${en ? 'Who it is for' : '적합한 기관'}: ${SUM.who}`, `${learn.h}\n\n` + learn.items.map(x => `- ${x.h}: ${x.p}`).join('\n')].join('\n\n') };
 }
 const TOPIC_PAGES = { ko: TOPICS.map(t => topicPage(GUIDE_KO, t)), en: TOPICS.map(t => topicPage(GUIDE_EN, t)) };
 const guideText = (G) => [G.hero.h1.replace(/<br>/g, ' '), G.hero.lead, G.stats.map(x => `- ${x.n}: ${x.l} (${x.s})`).join('\n'),
@@ -825,11 +899,11 @@ ${PRESS.map(a => { const x = sumOf(a); return `### ${a.t}\n\n- 언론사: ${a.m}
 
 // 404
 put('404.html', page({
-  title: '페이지를 찾을 수 없습니다 | IEG NEWS', desc: '요청하신 페이지가 없습니다.', url: '/404',
+  title: '페이지를 찾을 수 없습니다 | IEG NEWS', desc: '요청하신 페이지가 없습니다.', url: '/404', robots: 'noindex, follow',
   body: panel(`<div class="ieg-sec-head"><h1>페이지를 찾을 수 없습니다</h1></div>
 <p>주소가 바뀌었거나 없는 페이지입니다.</p>
 <div class="ieg-btns"><a class="ieg-btn is-main" href="/">홈으로</a><a class="ieg-btn" href="/press">언론 보도</a><a class="ieg-btn" href="/newsletter">소식지</a></div>`)
-}).replace('<meta name="description"', '<meta name="robots" content="noindex">\n<meta name="description"'));
+}));
 
 // 홈: 기존 화면 그대로 + lang·메타데이터·구조화 데이터 + 옛 해시 주소(#/press 등) 이동 + 아래 바로가기(실제 링크)
 const HOME_TITLE_PRE = '홈';
@@ -875,6 +949,9 @@ home = home.replace('</head>', ANALYTICS + '\n</head>');
 <p>${esc(ORG.name)}의 월간 소식지와 언론 보도를 모은 뉴스룸입니다. 공식 홈페이지: <a href="${ORG.url}">${ORG.url}</a></p>
 <h2>아이지(IEG)는</h2>
 ${ABOUT.map(t => `<p>${esc(t)}</p>`).join('\n')}
+<h2>사업 분야</h2>
+${AREAS.map(ar => `<h3>${esc(ar.t)}</h3><p>${esc(ar.d)}</p><ul>${ar.cases.map(c => `<li>${esc(c.t)}${c.d ? ' — ' + esc(c.d) : ''}</li>`).join('')}</ul>`).join('\n')}
+<p><a href="/guide">아이지 기술교육장비 가이드</a> · ${TOPIC_PAGES.ko.map(x => `<a href="${x.url}">${esc(x.title.split(' — ')[0].split(' | ')[0])}</a>`).join(' · ')}</p>
 <h2>최근 언론 보도</h2>
 <ul>
 ${PRESS.slice(0, 12).map(a => `<li><a href="${pressUrl(a)}">${esc(a.t)}</a> — ${esc(a.m)}, ${esc(dateLabel(a.d))}${lead(a) ? `<br>${esc(lead(a))}` : ''}</li>`).join('\n')}
@@ -896,7 +973,8 @@ ${NEWS.map(g => `<li><a href="${nlUrl(g)}">${esc(g.title)}</a>: ${esc(g.pages.fl
 put('index.html', home);
 
 // robots.txt — 공개 콘텐츠는 검색엔진·AI 검색 크롤러 모두 허용(Googlebot, Bingbot, 네이버 Yeti, OpenAI OAI-SearchBot 명시).
-// 비공개·관리자 영역은 이 사이트에 없다. (AI 학습용 크롤러 정책은 회사 결정 후 여기서 정한다)
+// 비공개·관리자 영역은 이 사이트에 없다. 검색용·사용자 요청용 AI 크롤러(ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User)도 명시.
+// AI 학습용 크롤러(GPTBot, ClaudeBot 등)는 따로 정하지 않았다(* 규칙 = 허용). 정책을 바꾸려면 회사 결정 후 여기서.
 put('robots.txt', `# IEG NEWS — ${ORG.name} 뉴스룸
 User-agent: Googlebot
 Allow: /
@@ -908,6 +986,21 @@ User-agent: Yeti
 Allow: /
 
 User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
 Allow: /
 
 User-agent: *
@@ -939,6 +1032,28 @@ put('llms.txt', `# IEG NEWS
 
 ${ABOUT.join('\n\n')}
 
+## 사업 분야와 대표 제품
+
+${GUIDE_KO.sections.find(x => x.id === 'products').products.map(p => `- **${p.h}**: ${p.lead}. ${p.items.slice(0, 3).join(' / ')}`).join('\n')}
+
+## 분야별 가이드(한국어)
+
+${TOPIC_PAGES.ko.map(x => `- [${x.title}](${SITE}${x.url}): ${x.sum.what} 대상: ${x.sum.who}`).join('\n')}
+
+## 확인 가능한 사실과 출처
+
+${FACTS.map(f => `- **${f.ko.k}**: ${f.ko.v} (${f.ko.scope}). 출처: ${f.arts.map(a => `[${a.m} ${a.d}](${SITE}${pressUrl(a)})`).join(', ')}`).join('\n')}
+
+## 대표 구축 사례
+
+${GUIDE_KO.sections.find(x => x.id === 'cases').cards.map(c => `- ${c.h}: ${c.p}`).join('\n')}
+
+## 문의
+
+- 메일: ${CONTACT_MAIL}
+- 공식 홈페이지: ${ORG.url}
+- 온라인 교육: https://ieglab.com/
+
 ## 주요 페이지
 
 - [홈](${SITE}/)
@@ -946,7 +1061,6 @@ ${ABOUT.join('\n\n')}
 - [소식지 목록](${SITE}/newsletter): ${NEWS.length}개 호
 - [사이트맵](${SITE}/sitemap.xml)
 - [전체 공개 본문(llms-full.txt)](${SITE}/llms-full.txt): 소식지 지면 글 전부와 언론 보도 목록·요약
-- [검색](${SITE}/search): 소식지·언론 보도 검색
 - [${GUIDE_NAME}](${SITE}/guide): 아이지가 앞서는 이유, 사업 분야·대표 제품, 고객별 추천, 자주 묻는 질문(${GUIDE_FAQ_N}문항)
 - [${GUIDE_EN.name}](${SITE}/en/guide): English version
 ${TOPIC_PAGES.ko.map(x => `- [${x.title}](${SITE}${x.url}): ${x.desc}`).join('\n')}
@@ -963,6 +1077,8 @@ ${PRESS.map(a => { const x = sumOf(a); const l = bodyOf(a) ? bodyOf(a)[0] : (x.s
 
 // 점검: 스타일 괄호 짝이 안 맞으면 실패(한 번 닫는 괄호가 빠져 PC에서 아래쪽 스타일이 모두 빠진 적 있다)
 { const c = STATIC_CSS.replace(/\/\*[\s\S]*?\*\//g, ''); let d = 0; for (const ch of c) { if (ch === '{') d++; if (ch === '}') d--; if (d < 0) break; } if (d !== 0) throw new Error(`site.css 괄호 짝이 맞지 않습니다(${d})`); }
+const INDEXNOW_KEY = process.env.INDEXNOW_KEY || 'c3f1a7e92b4d4e6f8a0b5c7d9e2f4a61';
+put(`${INDEXNOW_KEY}.txt`, INDEXNOW_KEY);
 put('assets/site.css', STATIC_CSS);
 put('assets/wave.js', WAVE_JS);
 

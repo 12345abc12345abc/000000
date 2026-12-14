@@ -121,7 +121,7 @@ const ORG_LD = { '@type': 'Organization', '@id': SITE + '/#org', name: ORG.name,
   address: { '@type': 'PostalAddress', addressLocality: '성남시', addressRegion: '경기도', addressCountry: 'KR' },
   description: '스마트팩토리·반도체·로봇·피지컬 AI·전기전자 기술교육장비와 MES·디지털 트윈·XR 교육 소프트웨어를 개발하는 테크에듀 기업. 온라인 기술교육 플랫폼 IEGLAB.COM과 오프라인 실습 공간 OPEN LAB 운영.',
   contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer support', email: 'hryoon@ieg.kr', availableLanguage: ['ko', 'en'] }],
-  ...(fs.existsSync(path.join(ROOT, '0', 'brand', 'icon-512.png')) ? { logo: { '@type': 'ImageObject', url: SITE + '/icon-512.png', width: 512, height: 512 } } : {}),
+  ...(fs.existsSync(path.join(ROOT, '0', 'brand', 'logo.png')) ? { logo: { '@type': 'ImageObject', url: SITE + '/logo.png', width: 843, height: 596 } } : {}),
   knowsAbout: ['스마트팩토리 교육장비', '반도체 공정 교육장비', '피지컬 AI 교육장비', '협동로봇 교육장비', 'AMR', '디지털 트윈', 'PLC 실습장비', 'MES', 'XR 교육 콘텐츠', '라벨링 자동화'] };
 const SITE_LD = { '@type': 'WebSite', '@id': SITE + '/#site', name: 'IEG NEWS', url: SITE + '/', inLanguage: 'ko', publisher: { '@id': SITE + '/#org' } };
 const crumbs = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + url })) });
@@ -363,7 +363,7 @@ const WAVE_JS = html.slice(waveStart, waveEnd + 2) + "\n(function(){var c=docume
 const VERIFY_META = [['google-site-verification', process.env.GOOGLE_SITE_VERIFICATION], ['msvalidate.01', process.env.BING_SITE_VERIFICATION], ['naver-site-verification', process.env.NAVER_SITE_VERIFICATION]]
   .filter(([, v]) => v).map(([n, v]) => `<meta name="${n}" content="${esc(v)}">`).join('\n');
 // 파비콘·앱 아이콘(0/brand/ → 사이트 루트): 정식 로고를 받아 0/brand/에 favicon.ico·icon-32.png·icon-192.png·icon-512.png·apple-touch-icon.png·site.webmanifest를 두면
-// 그때부터 모든 페이지에 들어간다(사용자가 정식 로고를 주기로 함, 2026-12-14 — 임시 아이콘은 쓰지 않는다).
+// 그때부터 모든 페이지에 들어간다. 2026-12-14 사용자가 준 정식 로고(참고/0.png → 0/brand/logo.png)로 만들었다(흰 바탕 정사각형 가운데). 로고를 바꾸면 파일 이름도 새로(캐시).
 const HAS_ICONS = fs.existsSync(path.join(ROOT, '0', 'brand', 'favicon.ico'));
 const ICON_LINKS = !HAS_ICONS ? '' : ['<link rel="icon" href="/favicon.ico" sizes="any">', '<link rel="icon" href="/icon-32.png" type="image/png" sizes="32x32">',
   '<link rel="apple-touch-icon" href="/apple-touch-icon.png">', '<link rel="manifest" href="/site.webmanifest">', '<meta name="theme-color" content="#FFFFFF">'].join('\n');

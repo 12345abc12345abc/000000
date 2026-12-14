@@ -294,5 +294,5 @@
 - **본문 바로가기**(`.skip-link`, href="#main")를 모든 페이지 맨 앞에. 빌드 페이지 `<main id="main">`.
 - **공유 이미지**: 기사 페이지 og:image·Article.image = /og-default.png(0/brand, IEG NEWS 소유). 언론사 사진은 기사 본문·홈 카드에 그대로 쓴다(사용자: 회사 기사라 사용 가능, 2026-12-14). Article에 dateModified.
 - **메일 주소는 mailto 링크**(주소 글자 자체, 버튼 아님). Organization contactPoint(메일). 전화·주소는 넣지 않는다(사용자: 메일만).
-- **파비콘·로고**: 사용자가 정식 로고를 주기로 함. 받으면 0/brand/에 favicon.ico(16·32·48)·icon-32.png·icon-192.png·icon-512.png·apple-touch-icon.png(180)·site.webmanifest를 두면 모든 페이지 head와 Organization.logo에 자동으로 들어간다(HAS_ICONS). 임시 아이콘은 쓰지 않는다.
+- **파비콘·로고**: 사용자가 준 정식 로고(참고/0.png, 빨강·노랑 iEG) → 0/brand/logo.png(Organization.logo)와 흰 바탕 정사각형 아이콘. 0/brand/에 favicon.ico(16·32·48)·icon-32.png·icon-192.png·icon-512.png·apple-touch-icon.png(180)·site.webmanifest를 두면 모든 페이지 head와 Organization.logo에 자동으로 들어간다(HAS_ICONS). 임시 아이콘은 쓰지 않는다.
 - 검증: 참고/IEGNEWS_사이트진단/verify_seo.py(정적) + 지시서의 브라우저 스니펫(렌더링: h1 1개 설명형, 본문 ≥2000자, /guide/* 8개, main·footer 1개, #main 첫 포커스).

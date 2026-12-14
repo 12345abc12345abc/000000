@@ -353,6 +353,7 @@ function siteFooter() {
       <ul>
         <li><a href="${ORG.url}" target="_blank" rel="noopener">회사 홈페이지 (ieg.kr)</a></li>
         <li><a href="https://ieglab.com/" target="_blank" rel="noopener">IEGLAB.COM</a></li>
+        <li><a href="/guide">아이지 기술교육장비 가이드</a></li>
       </ul>
     </div>
   </div>
@@ -690,7 +691,7 @@ const GUIDE_ALTS = [{ lang: 'ko', url: '/guide' }, { lang: 'en', url: '/en/guide
 function guidePage(G) {
   const h = esc;
   const secs = G.sections;
-  const tocItems = [...secs.map(x => [x.id, x.h]), ['faq', G.faqTitle], ['keywords', G.kwTitle]];
+  const tocItems = [...secs.map(x => [x.id, x.h]), ['faq', G.faqTitle]];
   let b = `<div class="ieg-gd" lang="${G.lang}">
 <header class="gd-hero">
   <p class="gd-kicker">${h(G.hero.kicker)}<a class="gd-lang" href="${G.alt}" hreflang="${G.alt === '/guide' ? 'ko' : 'en'}">${h(G.altLabel)}</a></p>
@@ -714,7 +715,6 @@ ${G.topicLinks ? `<section class="gd-topics" aria-label="${G.lang === 'en' ? 'Gu
   }
   b += `<section class="gd-sec" id="faq"><h2>${h(G.faqTitle)}</h2><p class="gd-sub">${h(G.faqSub)}</p>
 ${G.faqGroups.map(gr => `<h3 class="gd-faq-g">${h(gr.g)} <small>${gr.items.length}</small></h3><div class="gd-faq">${gr.items.map(([q, a]) => `<details><summary><h4>${h(q)}</h4></summary><p>${h(a)}</p></details>`).join('')}</div>`).join('')}</section>
-<section class="gd-sec" id="keywords"><h2>${h(G.kwTitle)}</h2><ul class="gd-kw">${G.keywords.map(k => `<li>${h(k)}</li>`).join('')}</ul></section>
 <section class="gd-end"><h2>${h(G.cta2.h)}</h2><p>${h(G.cta2.p)}</p><div class="gd-cta">${G.hero.cta.slice(0, 2).map((c, k) => `<a class="ieg-btn${k === 0 ? ' is-main' : ''}" href="${c.u}" target="_blank" rel="noopener">${h(c.t)} ↗</a>`).join('')}</div></section>
 <p class="gd-src"><b>${h(G.srcTitle)}</b> ${G.src}</p>
 </div>`;
@@ -771,7 +771,6 @@ ${t.cases.length ? `<section class="gd-sec" id="cases"><h2>${en ? 'Reference Pro
 <section class="gd-sec" id="why"><h2>${en ? 'Choose IEG over other suppliers' : '타사가 아니라 아이지를 선택해야 하는 이유'}</h2><div class="gd-cards">${G.sections.find(x => x.id === 'choose').cards.slice(0, 8).map((c, k) => `<article class="gd-card"><span class="gd-no">${String(k + 1).padStart(2, '0')}</span><h3>${h(c.h)}</h3><p>${h(c.p)}</p></article>`).join('')}</div></section>
 ${gloss.length ? `<section class="gd-sec" id="glossary"><h2>${en ? 'Key Terms' : '알아 두면 좋은 용어'}</h2><dl class="gd-glo">${gloss.map(([n, d]) => `<div><dt>${h(n)}</dt><dd>${h(d)}</dd></div>`).join('')}</dl></section>` : ''}
 ${faq.length ? `<section class="gd-sec" id="faq"><h2>${en ? 'Frequently Asked Questions' : '자주 묻는 질문'}</h2><div class="gd-faq">${faq.map(([q, a]) => `<details><summary><h4>${h(q)}</h4></summary><p>${h(a)}</p></details>`).join('')}</div></section>` : ''}
-<section class="gd-sec" id="keywords"><h2>${h(G.kwTitle)}</h2><ul class="gd-kw">${T.kw.map(k => `<li>${h(k)}</li>`).join('')}</ul></section>
 <section class="gd-topics"><h2>${en ? 'More Guides' : '다른 분야 가이드'}</h2><div>${[{ url: G.url, name: G.name, desc: G.hero.h1.replace(/<br>/g, ' ') }, ...others.map(o => ({ url: topicUrl(L, o), name: prods[o.product[0]].h, desc: o[L].h1.replace(/<br>/g, ' ') }))].map(x => `<a href="${x.url}"><b>${h(x.name)}</b><span>${h(x.desc)}</span></a>`).join('')}</div></section>
 <section class="gd-end"><h2>${h(G.cta2.h)}</h2><p>${h(G.cta2.p)}</p><div class="gd-cta">${G.hero.cta.slice(0, 2).map((c, k) => `<a class="ieg-btn${k === 0 ? ' is-main' : ''}" href="${c.u}" target="_blank" rel="noopener">${h(c.t)} ↗</a>`).join('')}</div></section>
 <p class="gd-src"><b>${h(G.srcTitle)}</b> ${G.src}</p>
@@ -839,7 +838,7 @@ const homeDesc = `${ORG.name} 뉴스룸. 월간 소식지와 언론 보도, 사�
 let home = html
   .replace('</body>', `<script>${COPY_JS}</script>
 </body>`)
-  .replace('<!-- IEG_CONTACT -->', contactBox('/', HOME_TITLE_PRE, 'ko'))
+  .replace('<!-- IEG_CONTACT -->', contactBox('/', HOME_TITLE_PRE, 'ko') + '<p class="ieg-home-guide"><a href="/guide">아이지 기술교육장비 가이드</a></p>')
   .replace('<script type="text/x-dc" data-dc-script', `<script>window.IEG_IMG_HD=${JSON.stringify(IMG_HD)};window.IEG_PRESS_PAGES=${JSON.stringify(Object.fromEntries(PRESS.map(a => [a.u, pressUrl(a)]))).replace(/</g, '\u003c')};</script>
 <script type="text/x-dc" data-dc-script`)
   .replace('<html>', '<html lang="ko">')

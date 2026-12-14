@@ -282,3 +282,4 @@
 - 글꼴은 Pretendard 동적 부분집합(pretendard-dynamic-subset) — 모양은 같고 내려받는 양이 적다. 홈 <noscript>에 사업 분야·설치 사례와 가이드 링크도 실제 글로 둔다.
 - 딜사이트 2024-05-10 기사(dealsite.co.kr/articles/122460)는 주소가 다른 기사(KT)로 연결돼 목록에서 뺐다(사용자 결정 2026-12-14). 요약이 없는 매일경제·한국경제·여기에뉴스 13건은 사람에게는 정상적으로 열리므로 유지한다.
 - 공식 SNS(build.mjs SOCIAL): YouTube https://www.youtube.com/@IEGkr, Instagram https://www.instagram.com/ieg.kr/, Facebook https://www.facebook.com/ieg.kr — 하단 회사 칸, 문의 상자(홈 포함), Organization sameAs, llms.txt에 넣는다.
+- /guide 디자인(2026-12-14): 목차는 짧은 이름(SHORT), PC 줄바꿈·휴대폰 가로 밀기(끝 흐림), 보고 있는 섹션 강조(TOC_JS). 연혁은 동그라미 중심이 선 위에 오게(칸마다 ::after 선). 휴대폰에서 숫자 카드·분야별 가이드 2열.

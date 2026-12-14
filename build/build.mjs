@@ -181,7 +181,7 @@ const STATIC_CSS = styleMatch[1] + `
 .ieg-about a { text-decoration: underline; text-underline-offset: 3px; }
 /* /guide · /en/guide */
 .ieg-gd { word-break: keep-all; overflow-wrap: anywhere; }
-.ieg-gd [id] { scroll-margin-top: calc(var(--nav-h) + 16px); }
+.ieg-gd [id] { scroll-margin-top: calc(var(--nav-h) + 110px); }
 .gd-hero { padding: clamp(8px, 2vw, 24px) 0 clamp(24px, 4vw, 44px); }
 .gd-kicker { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 18px; font-size: 13px; font-weight: 700; letter-spacing: .14em; color: var(--red); }
 .gd-lang { flex: none; white-space: nowrap; letter-spacing: 0; font-weight: 600; font-size: 14px; color: var(--ink); padding: 6px 14px; border: 1px solid rgba(0,0,0,.16); border-radius: 999px; }
@@ -194,9 +194,14 @@ const STATIC_CSS = styleMatch[1] + `
 .gd-stat b { font-family: var(--font-display); font-size: clamp(26px, 3vw, 34px); line-height: 1.1; letter-spacing: -0.03em; color: var(--red); }
 .gd-stat span { font-size: 14px; line-height: 1.5; font-weight: 600; }
 .gd-stat small { font-size: 12px; color: var(--muted); }
-.gd-toc { position: sticky; top: calc(var(--nav-h) + 6px); z-index: 3; display: flex; gap: 8px; overflow-x: auto; margin: 0 0 8px; padding: 10px 0; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); scrollbar-width: none; }
-.gd-toc a { flex: none; padding: 8px 14px; border-radius: 999px; background: var(--parch); font-size: 14px; font-weight: 600; white-space: nowrap; }
-.gd-toc a:hover { background: var(--ink); color: #fff; }
+.gd-toc { position: sticky; top: var(--nav-h); z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; padding: 12px 0; background: rgba(255,255,255,.94); -webkit-backdrop-filter: saturate(180%) blur(12px); backdrop-filter: saturate(180%) blur(12px); border-bottom: 1px solid var(--hair); }
+.gd-toc a { flex: none; padding: 7px 13px; border-radius: 999px; background: var(--parch); font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--ink); transition: background .2s var(--ease), color .2s var(--ease); }
+.gd-toc a:hover { background: rgba(0,0,0,.08); }
+.gd-toc a.is-on { background: var(--ink); color: #fff; }
+@media (max-width: 760px) {
+  .gd-toc { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, #000 88%, transparent); mask-image: linear-gradient(to right, #000 88%, transparent); }
+  .gd-toc::-webkit-scrollbar { display: none; }
+}
 .gd-sec { padding: clamp(32px, 5vw, 56px) 0 0; }
 .gd-sec > h2, .gd-end h2 { margin: 0 0 8px; font-family: var(--font-display); font-size: clamp(24px, 3vw, 34px); line-height: 1.25; letter-spacing: -0.03em; font-weight: 800; }
 .gd-sub { margin: 0 0 24px; font-size: 16px; color: var(--muted); }
@@ -206,10 +211,15 @@ const STATIC_CSS = styleMatch[1] + `
 .gd-no { display: block; margin-bottom: 10px; font-size: 13px; font-weight: 800; color: var(--red); }
 .gd-card h3, .gd-prod h3 { margin: 0 0 8px; font-size: 18px; line-height: 1.4; letter-spacing: -0.02em; }
 .gd-card p { margin: 0; font-size: 15px; line-height: 1.7; }
-.gd-time { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--red); }
-.gd-time li { position: relative; display: grid; grid-template-columns: 76px 1fr; gap: 14px; padding: 0 0 18px 22px; font-size: 15px; line-height: 1.65; }
-.gd-time li::before { content: ''; position: absolute; left: -7px; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid var(--red); }
-.gd-time b { font-family: var(--font-display); font-size: 17px; }
+.gd-time { list-style: none; margin: 0; padding: 0; }
+.gd-time li { position: relative; display: grid; grid-template-columns: 84px 1fr; gap: 16px; padding: 0 0 22px 34px; font-size: 15px; line-height: 1.65; }
+.gd-time li::before { content: ''; position: absolute; left: 0; top: 6px; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; background: #fff; border: 3px solid var(--red); z-index: 1; }
+.gd-time li::after { content: ''; position: absolute; left: 7px; top: 14px; bottom: -14px; width: 2px; background: var(--red); opacity: .35; }
+.gd-time li:last-child::after { display: none; }
+.gd-time li:last-child { padding-bottom: 0; }
+.gd-time li:last-child::before { background: var(--red); }
+.gd-time b { font-family: var(--font-display); font-size: 17px; line-height: 28px; letter-spacing: -0.02em; }
+.gd-time span { padding-top: 2px; }
 .gd-prod { margin: 0 0 16px; padding: clamp(20px, 3vw, 30px); border-radius: 18px; background: var(--parch); }
 .gd-tag { display: inline-block; margin: 0 0 10px; padding: 4px 10px; border-radius: 999px; background: #fff; font-size: 12px; font-weight: 700; letter-spacing: .04em; color: var(--red); }
 .gd-plead { margin: 0 0 12px; font-size: 15px; color: var(--muted); }
@@ -269,6 +279,18 @@ const STATIC_CSS = styleMatch[1] + `
 .gd-topics a:hover { border-color: var(--red); transform: translateY(-2px); }
 .gd-topics b { font-size: 15px; } .gd-topics a:hover b { color: var(--red); }
 .gd-topics span { font-size: 13px; color: var(--muted); line-height: 1.5; }
+@media (max-width: 560px) {
+  .gd-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .gd-stat { padding: 14px; gap: 4px; }
+  .gd-stat b { font-size: 22px; }
+  .gd-stat span { font-size: 12.5px; }
+  .gd-stat small { font-size: 11px; }
+  .gd-topics > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .gd-topics a { padding: 12px; }
+  .gd-topics b { font-size: 13.5px; line-height: 1.35; }
+  .gd-topics span { display: none; }
+  .gd-hero h1 { font-size: 30px; }
+}
 .gd-sec + .gd-topics, .gd-end + .gd-topics { margin-top: 48px; }
 .gd-crumb { margin: 0 0 6px; font-size: 13px; color: var(--muted); } .gd-crumb a { text-decoration: underline; text-underline-offset: 3px; }
 .gd-p { margin: 0 0 16px; max-width: 820px; font-size: 16px; line-height: 1.8; }
@@ -284,7 +306,7 @@ const STATIC_CSS = styleMatch[1] + `
 .gd-end .ieg-btn:not(.is-main) { background: transparent; color: #fff; border-color: rgba(255,255,255,.4); }
 .gd-src { margin: 24px 0 0; font-size: 13px; line-height: 1.7; color: var(--muted); }
 .gd-src a { text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 560px) { .gd-time li { grid-template-columns: 1fr; gap: 2px; } }
+@media (max-width: 560px) { .gd-time li { grid-template-columns: 1fr; gap: 0; padding-left: 30px; } .gd-time span { padding-top: 0; } }
 .ieg-contact-wrap { position: relative; z-index: 1; padding: 8px 0 0; }
 .ieg-contact { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 28px; padding: clamp(20px, 3vw, 30px) clamp(20px, 3vw, 34px); border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px var(--hair); }
 .ieg-contact h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 20px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
@@ -741,11 +763,24 @@ const factRows = (lang, list = FACTS) => list.map(f => {
 const factTable = (lang, list) => `<div class="gd-tbl gd-facts"><table><thead><tr><th scope="col">${lang === 'en' ? 'Fact' : '항목'}</th><th scope="col">${lang === 'en' ? 'Details and scope' : '내용과 적용 범위'}</th><th scope="col">${lang === 'en' ? 'Source (press)' : '출처(언론 보도)'}</th></tr></thead><tbody>${factRows(lang, list)}</tbody></table></div>`;
 const factCitations = (list = FACTS) => [...new Map(list.flatMap(f => f.arts).map(a => [a.u, a])).values()].map(a => ({ '@type': 'NewsArticle', headline: a.t, url: a.u, datePublished: a.d, publisher: { '@type': 'Organization', name: a.m } }));
 const GUIDE_ALTS = [{ lang: 'ko', url: '/guide' }, { lang: 'en', url: '/en/guide' }, { lang: 'x-default', url: '/guide' }];
+// 가이드 목차: 지금 보고 있는 섹션의 칩을 강조하고, 휴대폰에서는 그 칩이 보이게 가로로 밀어 준다
+const TOC_JS = `(function(){
+  var toc = document.querySelector('.gd-toc'); if (!toc || !('IntersectionObserver' in window)) return;
+  var links = [].slice.call(toc.querySelectorAll('a')), map = {}, cur = null;
+  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  function on(id) { if (cur === id || !map[id]) return; cur = id; links.forEach(function (a) { a.classList.toggle('is-on', a === map[id]); });
+    var a = map[id]; if (toc.scrollWidth > toc.clientWidth) toc.scrollTo({ left: a.offsetLeft - 16, behavior: 'smooth' }); }
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) on(e.target.id); }); }, { rootMargin: '-30% 0px -60% 0px' });
+  Object.keys(map).forEach(function (id) { var s = document.getElementById(id); if (s) io.observe(s); });
+})();`;
 function guidePage(G) {
   const h = esc;
   const secs = G.sections;
   const en = G.lang === 'en';
-  const tocItems = [['facts', en ? 'Verified facts' : '확인 가능한 사실'], ...secs.map(x => [x.id, x.h]), ['faq', G.faqTitle]];
+  const SHORT = en
+    ? { facts: 'Facts', why: 'Why IEG', timeline: 'Milestones', products: 'Products', cases: 'Projects', compare: 'Compare', choose: 'Why choose', process: 'Process', buyers: 'By buyer', glossary: 'Glossary', faq: 'FAQ' }
+    : { facts: '사실·출처', why: '왜 아이지', timeline: '연혁', products: '사업·제품', cases: '구축 사례', compare: '비교 포인트', choose: '선택 이유', process: '도입 절차', buyers: '고객별 추천', glossary: '용어 사전', faq: '자주 묻는 질문' };
+  const tocItems = [['facts', SHORT.facts], ...secs.map(x => [x.id, SHORT[x.id] || x.h]), ['faq', SHORT.faq]];
   let b = `<div class="ieg-gd" lang="${G.lang}">
 <header class="gd-hero">
   <p class="gd-kicker">${h(G.hero.kicker)}<a class="gd-lang" href="${G.alt}" hreflang="${G.alt === '/guide' ? 'ko' : 'en'}">${h(G.altLabel)}</a></p>
@@ -788,7 +823,8 @@ ${G.faqGroups.map(gr => `<h3 class="gd-faq-g">${h(gr.g)} <small>${gr.items.lengt
       ...(secs.find(x => x.glossary) ? [{ '@type': 'DefinedTermSet', '@id': SITE + G.url + '#glossary', name: secs.find(x => x.glossary).h, inLanguage: G.lang,
         hasDefinedTerm: secs.find(x => x.glossary).glossary.map(([n, d]) => ({ '@type': 'DefinedTerm', name: n, description: d })) }] : [])
     ],
-    body: `<section class="ieg-tile ieg-page"><div class="ieg-in"><div class="ieg-panel ieg-page-panel">${b}</div></div></section>`
+    body: `<section class="ieg-tile ieg-page"><div class="ieg-in"><div class="ieg-panel ieg-page-panel">${b}</div></div></section>`,
+    extra: `<script>${TOC_JS}</script>`
   }));
   urls.push({ loc: G.url, lastmod: GUIDE_LAST });
 }

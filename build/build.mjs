@@ -153,7 +153,8 @@ const STATIC_CSS = styleMatch[1] + `
 .ieg-orig.is-big .ieg-orig-a { font-size: 32px; }
 @media (max-width: 560px) { .ieg-orig { flex-wrap: wrap; } .ieg-orig-k { order: -1; } }
 .ieg-lb::backdrop { background: rgba(0,0,0,0.6); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-@media (max-width: 640px) { .ieg-lb { width: 100vw; height: 100dvh; max-width: 100vw; max-height: 100dvh; padding: 0; border: 0; background: transparent; }
+.ieg-lb-x { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--parch); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
+.ieg-lb { width: 100vw; height: 100dvh; max-width: 100vw; max-height: 100dvh; padding: 0; border: 0; background: transparent; }
 .ieg-lb img { position: absolute; inset: 0; margin: auto; max-width: min(920px, 90vw); max-height: 88vh; background: #fff; box-shadow: var(--shadow-photo); }
 .ieg-lb-x { background: rgba(255,255,255,0.9); }
 .ieg-lb-p, .ieg-lb-n { position: absolute; top: 50%; width: 64px; height: 64px; margin-top: -32px; border: 0; border-radius: 50%; background: #fff; color: var(--ink); font-size: 34px; line-height: 1; cursor: pointer; }
@@ -259,6 +260,14 @@ const STATIC_CSS = styleMatch[1] + `
 .gd-src { margin: 24px 0 0; font-size: 13px; line-height: 1.7; color: var(--muted); }
 .gd-src a { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 560px) { .gd-time li { grid-template-columns: 1fr; gap: 2px; } }
+.ieg-contact-wrap { position: relative; z-index: 1; padding: 8px 0 0; }
+.ieg-contact { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 28px; padding: clamp(20px, 3vw, 30px) clamp(20px, 3vw, 34px); border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px var(--hair); }
+.ieg-contact h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 20px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
+.ieg-contact p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted); word-break: keep-all; }
+.ieg-contact .ieg-contact-mail { margin-top: 8px; color: var(--ink); font-weight: 600; }
+.ieg-contact .ieg-contact-mail a { color: var(--red); text-decoration: underline; text-underline-offset: 3px; }
+.ieg-contact-b { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.ieg-contact-b small { font-size: 12px; color: var(--muted); }
 .ieg-site-foot, .ieg-site-foot { padding: 40px 0 56px; font-size: 14px; color: var(--muted); }
 .ieg-site-foot .ieg-in { display: grid; gap: 24px; }
 @media (min-width: 900px) { .ieg-site-foot .ieg-in { grid-template-columns: 1.4fr 1fr 1fr; } }
@@ -295,6 +304,23 @@ ${image ? `<meta name="twitter:image" content="${esc(image)}">` : ''}
 ${ld ? jsonld({ '@context': 'https://schema.org', '@graph': [ORG_LD, SITE_LD, ...ld] }) : ''}`;
 }
 
+// 문의 상자: 모든 페이지 아래. 메일 버튼을 누르면 문의 양식(이름·연락처·분야·내용·알게 된 경로)과
+// 보던 페이지 주소가 담긴 메일이 열린다 — 받는 쪽에서 어디서 온 문의인지 알 수 있게(사용자 요청 2026-12-14).
+const CONTACT_MAIL = 'hryoon@ieg.kr';
+function contactBox(url, title, lang = 'ko') {
+  const en = lang === 'en';
+  const name = String(title || '').split(' | ')[0].split(' — ')[0].slice(0, 40);
+  const subject = en ? `[IEG NEWS Inquiry] ${name}` : `[IEG NEWS 문의] ${name}`;
+  const body = en
+    ? `Hello, I am contacting you after visiting IEG NEWS.\n\n1. Name / Organization:\n2. Phone / Email:\n3. Topic (training equipment / lab setup / IEGLAB·OPEN LAB / DX Labeler / overseas·ODA / press·other):\n4. Inquiry:\n\n5. How did you find IEG? (search / AI answer such as ChatGPT / news article / referral / exhibition / other):\n\n— Page viewed: ${SITE}${url}`
+    : `안녕하세요. IEG NEWS를 보고 문의드립니다.\n\n1. 성함 / 소속(기관·회사):\n2. 연락처(전화·이메일):\n3. 문의 분야(교육장비 / 실습실 구축 / IEGLAB·OPEN LAB / DX Labeler / 해외·ODA / 언론·기타):\n4. 문의 내용:\n\n5. 아이지를 알게 된 경로(검색 / ChatGPT 등 AI 답변 / 언론 기사 / 지인 소개 / 전시회 / 기타):\n\n— 보신 페이지: ${SITE}${url}`;
+  const href = `mailto:${CONTACT_MAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return `<section class="ieg-contact-wrap" aria-label="${en ? 'Contact' : '문의'}"><div class="ieg-in"><div class="ieg-contact">
+  <div class="ieg-contact-t"><h2>${en ? 'Contact IEG' : '문의하기'}</h2><p>${en ? 'Training equipment, lab setup, quotes or partnerships — we are happy to help.' : '교육장비 도입, 실습실 구축, 견적, 제휴 등 무엇이든 문의해 주세요.'}</p>
+  <p class="ieg-contact-mail">${en ? 'Email' : '메일'} <a href="mailto:${CONTACT_MAIL}">${CONTACT_MAIL}</a></p></div>
+  <div class="ieg-contact-b"><a class="ieg-btn is-main" href="${esc(href)}">${en ? 'Email us ✉' : '메일로 문의하기 ✉'}</a><small>${en ? 'Opens an email with a short inquiry form.' : '누르면 문의 양식이 담긴 메일이 열립니다.'}</small></div>
+</div></div></section>`;
+}
 function siteFooter() {
   return `<footer class="ieg-site-foot" aria-label="사이트 바로가기">
   <div class="ieg-in">
@@ -347,6 +373,7 @@ ${ANALYTICS}
   <main>
 ${body}
   </main>
+${contactBox(url, title, lang)}
 ${siteFooter()}
 </div>
 ${extra || ''}
@@ -743,9 +770,11 @@ put('404.html', page({
 }).replace('<meta name="description"', '<meta name="robots" content="noindex">\n<meta name="description"'));
 
 // 홈: 기존 화면 그대로 + lang·메타데이터·구조화 데이터 + 옛 해시 주소(#/press 등) 이동 + 아래 바로가기(실제 링크)
+const HOME_TITLE_PRE = '홈';
 const latest = NEWS[0];
 const homeDesc = `${ORG.name} 뉴스룸. 월간 소식지와 언론 보도, 사업 분야와 설치 사례를 한곳에서 봅니다. 최근 보도: ${PRESS[0].t} (${PRESS[0].m}).`;
 let home = html
+  .replace('<!-- IEG_CONTACT -->', contactBox('/', HOME_TITLE_PRE, 'ko'))
   .replace('<script type="text/x-dc" data-dc-script', `<script>window.IEG_IMG_HD=${JSON.stringify(IMG_HD)};window.IEG_PRESS_PAGES=${JSON.stringify(Object.fromEntries(PRESS.map(a => [a.u, pressUrl(a)]))).replace(/</g, '\u003c')};</script>
 <script type="text/x-dc" data-dc-script`)
   .replace('<html>', '<html lang="ko">')
@@ -868,6 +897,8 @@ ${NEWS.map(g => `- [${g.title}](${SITE}${nlUrl(g)}): ${g.pages.flatMap(p => (p.t
 ${PRESS.map(a => { const x = sumOf(a); const l = bodyOf(a) ? bodyOf(a)[0] : (x.status === 'ok' ? x.summary : ''); return `- [${a.t}](${SITE}${pressUrl(a)}) — ${a.m}, ${a.d} (원문: ${a.u})${l ? `\n  ${l}` : ''}`; }).join('\n')}
 `);
 
+// 점검: 스타일 괄호 짝이 안 맞으면 실패(한 번 닫는 괄호가 빠져 PC에서 아래쪽 스타일이 모두 빠진 적 있다)
+{ const c = STATIC_CSS.replace(/\/\*[\s\S]*?\*\//g, ''); let d = 0; for (const ch of c) { if (ch === '{') d++; if (ch === '}') d--; if (d < 0) break; } if (d !== 0) throw new Error(`site.css 괄호 짝이 맞지 않습니다(${d})`); }
 put('assets/site.css', STATIC_CSS);
 put('assets/wave.js', WAVE_JS);
 

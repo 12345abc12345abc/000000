@@ -259,6 +259,14 @@
   .ieg-home { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 4vw, 40px); }
   /* 꼬리말이 없으므로 면이 화면 아래까지 찬다 */
   .ieg-home-tile { min-height: calc(100vh - var(--nav-h)); box-sizing: border-box; }
+  .ieg-contact-wrap { position: relative; z-index: 1; padding: 0 0 clamp(28px, 4vw, 48px); }
+  .ieg-contact { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 28px; padding: clamp(20px, 3vw, 30px) clamp(20px, 3vw, 34px); border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px var(--hair); }
+  .ieg-contact h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 20px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
+  .ieg-contact p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted); word-break: keep-all; }
+  .ieg-contact .ieg-contact-mail { margin-top: 8px; color: var(--ink); font-weight: 600; }
+  .ieg-contact .ieg-contact-mail a { color: var(--red); text-decoration: underline; text-underline-offset: 3px; }
+  .ieg-contact-b { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .ieg-contact-b small { font-size: 12px; color: var(--muted); }
   .ieg-panel { background: var(--canvas); border-radius: 18px; padding: clamp(20px, 2.4vw, 28px); box-shadow: 0 0 0 1px var(--hair); }
   /* 두 패널의 머리: 같은 제목 굵기, 아래에 같은 머리카락 선 */
   /* 모든 패널의 머리: 같은 제목 굵기, 아래에 같은 머리카락 선 */
@@ -686,6 +694,8 @@
       </div>
     </div>
   </section>
+  <!-- 문의 상자: 배포 빌드가 이 자리에 넣는다(build/build.mjs contactBox) -->
+  <!-- IEG_CONTACT -->
   </sc-if>
 
   <!-- ── 소식지 페이지: 모든 호를 최신 호부터 ── -->
@@ -1183,7 +1193,7 @@ function startDotWave(canvas) {
   // 패널·메뉴·버튼·링크가 아닌 빈 곳을 누르면 물결이 퍼진다
   // 배경을 누를 때 브라우저가 글자 선택(드래그 칠)을 시작하지 않게 막는다(두 번 누르기 포함)
   const onMouseDown = (e) => {
-    if (e.target.closest && e.target.closest('a, button, input, dialog, .ieg-panel, .ieg-modal, .ieg-ad, .ieg-site-foot')) return;
+    if (e.target.closest && e.target.closest('a, button, input, dialog, .ieg-panel, .ieg-modal, .ieg-ad, .ieg-site-foot, .ieg-contact')) return;
     e.preventDefault();
     const sel = window.getSelection && window.getSelection();
     if (sel && sel.rangeCount) sel.removeAllRanges();

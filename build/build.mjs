@@ -110,6 +110,12 @@ const jsonld = (o) => `<script type="application/ld+json">${JSON.stringify(o).re
 // 기업 정보: 여러 페이지에서 같은 기업으로 묶이도록 @id 하나(SITE/#org). 언론 보도로 확인된 사실만 넣는다.
 // sameAs: 회사가 직접 운영하는 사이트·공식 SNS(사용자 제공 2026-12-14).
 const SOCIAL = [['YouTube', 'https://www.youtube.com/@IEGkr'], ['Instagram', 'https://www.instagram.com/ieg.kr/'], ['Facebook', 'https://www.facebook.com/ieg.kr']];
+const SOCIAL_ICON = {
+  YouTube: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z"/></svg>',
+  Instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.6" cy="6.4" r="1.3" fill="currentColor"/></svg>',
+  Facebook: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9.1 23.69v-7.98H6.63v-3.67H9.1v-1.58c0-4.09 1.85-5.98 5.86-5.98.4 0 .96.04 1.47.1.38.04.76.11 1.14.2v3.32a8.6 8.6 0 0 0-1.39-.05c-.7 0-1.26.1-1.67.31-.29.15-.53.36-.68.62-.26.42-.38 1-.38 1.75v1.3h3.92l-.39 2.1-.28 1.56h-3.25v8.25C19.4 23.24 24 18.18 24 12.04c0-6.63-5.37-12-12-12s-12 5.37-12 12c0 5.63 3.87 10.35 9.1 11.65z"/></svg>'
+};
+const snsIcons = (cls) => `<span class="${cls}">${SOCIAL.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener me" aria-label="${n}" title="${n}">${SOCIAL_ICON[n]}</a>`).join('')}</span>`;
 const ORG_LD = { '@type': 'Organization', '@id': SITE + '/#org', name: ORG.name, alternateName: [ORG.brand, '아이지', 'IEG Co., Ltd.'], url: ORG.url,
   sameAs: ['https://ieglab.com/', ...SOCIAL.map(([, u]) => u)], foundingDate: '2009-03',
   address: { '@type': 'PostalAddress', addressLocality: '성남시', addressRegion: '경기도', addressCountry: 'KR' },
@@ -319,9 +325,14 @@ const STATIC_CSS = styleMatch[1] + `
 .ieg-contact-form { flex: 1 0 100%; margin: 0; }
 .ieg-contact-form summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink); }
 .ieg-contact-form summary:hover { color: var(--red); }
-.ieg-contact .ieg-contact-sns { margin-top: 6px; font-size: 14px; color: var(--muted); }
-.ieg-contact .ieg-contact-sns a { margin: 0 2px; color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.ieg-contact .ieg-contact-sns a:hover { color: var(--red); }
+.ieg-sns { display: inline-flex; gap: 8px; vertical-align: middle; }
+.ieg-sns a { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--parch); color: var(--ink); text-decoration: none; transition: background .2s var(--ease), color .2s var(--ease), transform .2s var(--ease); }
+.ieg-sns a:hover { background: var(--red); color: #fff; transform: translateY(-1px); }
+.ieg-sns svg { width: 18px; height: 18px; display: block; }
+.ieg-contact .ieg-contact-sns { margin-top: 12px; }
+.ieg-site-foot .ieg-foot-sns { padding-top: 10px; }
+.ieg-site-foot .ieg-sns a { background: #fff; box-shadow: 0 0 0 1px var(--hair); color: var(--ink); }
+.ieg-site-foot .ieg-sns a:hover { background: var(--red); color: #fff; box-shadow: none; }
 .ieg-copy-form { display: inline-flex; align-items: center; height: 30px; margin: 16px 0 0; padding: 0 14px; border: 1px solid rgba(0,0,0,0.16); border-radius: 999px; background: #fff; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600; vertical-align: middle; cursor: pointer; }
 .ieg-copy-form:hover { border-color: var(--red); color: var(--red); }
 .ieg-contact-pre { margin: 14px 0 0; box-sizing: border-box; max-width: 100%; min-width: 0; padding: 16px 18px; border-radius: 12px; background: var(--parch); font-family: var(--font-text); font-size: 14px; line-height: 1.7; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; color: var(--ink); -webkit-user-select: text; user-select: text; }
@@ -381,7 +392,7 @@ function contactBox(url, title, lang = 'ko') {
   return `<section class="ieg-contact-wrap" aria-label="${en ? 'Contact' : '문의'}"><div class="ieg-in"><div class="ieg-contact">
   <div class="ieg-contact-t"><h2>${en ? 'Contact' : '문의'}</h2>
   <p class="ieg-contact-mail">${en ? 'Email' : '메일'} <b>${CONTACT_MAIL}</b></p>
-  <p class="ieg-contact-sns">${en ? 'Official SNS' : '공식 SNS'} ${SOCIAL.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener me">${n}</a>`).join('<span aria-hidden="true"> · </span>')}</p></div>
+  <p class="ieg-contact-sns">${snsIcons('ieg-sns')}</p></div>
   <details class="ieg-contact-form"><summary>${en ? 'View inquiry form' : '문의 양식 보기'}</summary><button class="ieg-copy-form" type="button" data-done="${en ? 'Copied ✓' : '복사됨 ✓'}">${en ? 'Copy form' : '양식 복사'}</button><pre class="ieg-contact-pre">${esc(form)}</pre></details>
 </div></div></section>`;
 }
@@ -414,10 +425,10 @@ function siteFooter() {
       <ul>
         <li><a href="${ORG.url}" target="_blank" rel="noopener">회사 홈페이지 (ieg.kr)</a></li>
         <li><a href="https://ieglab.com/" target="_blank" rel="noopener">IEGLAB.COM</a></li>
-${SOCIAL.map(([n, u]) => `        <li><a href="${u}" target="_blank" rel="noopener me">${n}</a></li>`).join('\n')}
+        <li class="ieg-foot-sns">${snsIcons('ieg-sns')}</li>
       </ul>
     </div>
-    <p class="ieg-foot-guide"><a href="/guide">기술교육장비 가이드</a></p>
+    <p class="ieg-foot-guide"><a href="/guide">아이지 기술 교육</a></p>
   </div>
 </footer>`;
 }
@@ -741,7 +752,7 @@ put('search/index.html', page({
   extra: `<script>${SEARCH_JS}</script>`
 }));
 
-// /guide(한국어)·/en/guide(영문): 아이지 기술교육장비 가이드. 원고는 build/guide-ko.mjs·guide-en.mjs.
+// /guide(한국어)·/en/guide(영문): 아이지 기술 교육(사용자 지정 명칭). 원고는 build/guide-ko.mjs·guide-en.mjs.
 // 누구나 열면 그대로 보이는 일반 페이지(숨김 글 아님). 메뉴·홈에는 링크하지 않고 sitemap.xml·llms.txt로만 알린다.
 // 다른 회사 이름은 절대 쓰지 않는다('타사' / 'other suppliers'). 빌드가 금지어를 검사한다.
 const GUIDE_NAME = GUIDE_KO.name;
@@ -954,7 +965,7 @@ const homeDesc = `${ORG.name} 뉴스룸. 월간 소식지와 언론 보도, 사�
 let home = html
   .replace('</body>', `<script>${COPY_JS}</script>
 </body>`)
-  .replace('<!-- IEG_CONTACT -->', contactBox('/', HOME_TITLE_PRE, 'ko') + '<p class="ieg-home-guide"><a href="/guide">아이지 기술교육장비 가이드</a></p>')
+  .replace('<!-- IEG_CONTACT -->', contactBox('/', HOME_TITLE_PRE, 'ko') + '<p class="ieg-home-guide"><a href="/guide">아이지 기술 교육</a></p>')
   .replace('<script type="text/x-dc" data-dc-script', `<script>window.IEG_IMG_HD=${JSON.stringify(IMG_HD)};window.IEG_PRESS_PAGES=${JSON.stringify(Object.fromEntries(PRESS.map(a => [a.u, pressUrl(a)]))).replace(/</g, '\u003c')};</script>
 <script type="text/x-dc" data-dc-script`)
   .replace('<html>', '<html lang="ko">')
@@ -993,7 +1004,7 @@ home = home.replace('</head>', ANALYTICS + '\n</head>');
 ${ABOUT.map(t => `<p>${esc(t)}</p>`).join('\n')}
 <h2>사업 분야</h2>
 ${AREAS.map(ar => `<h3>${esc(ar.t)}</h3><p>${esc(ar.d)}</p><ul>${ar.cases.map(c => `<li>${esc(c.t)}${c.d ? ' — ' + esc(c.d) : ''}</li>`).join('')}</ul>`).join('\n')}
-<p><a href="/guide">아이지 기술교육장비 가이드</a> · ${TOPIC_PAGES.ko.map(x => `<a href="${x.url}">${esc(x.title.split(' — ')[0].split(' | ')[0])}</a>`).join(' · ')}</p>
+<p><a href="/guide">아이지 기술 교육</a> · ${TOPIC_PAGES.ko.map(x => `<a href="${x.url}">${esc(x.title.split(' — ')[0].split(' | ')[0])}</a>`).join(' · ')}</p>
 <h2>최근 언론 보도</h2>
 <ul>
 ${PRESS.slice(0, 12).map(a => `<li><a href="${pressUrl(a)}">${esc(a.t)}</a> — ${esc(a.m)}, ${esc(dateLabel(a.d))}${lead(a) ? `<br>${esc(lead(a))}` : ''}</li>`).join('\n')}

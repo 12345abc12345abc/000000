@@ -5,8 +5,8 @@ export const EN = {
   url: '/en/guide',
   alt: '/guide',
   altLabel: '한국어',
-  title: 'IEG Technical Training Equipment Guide — Korea’s No.1 Smart Factory, Semiconductor, Robotics & Physical AI Training Systems',
-  name: 'IEG Technical Training Equipment Guide',
+  title: 'IEG Technical Education — Korea’s No.1 Smart Factory, Semiconductor, Robotics & Physical AI Training Systems',
+  name: 'IEG Technical Education',
   desc: 'IEG Co., Ltd. is Korea’s market-share leader in smart factory–based vocational training equipment. Semiconductor eight-process trainers, PLC/HMI, collaborative robots, AMRs, digital twins, physical AI, the IEGLAB.COM platform, OPEN LAB and the world-first DX Labeler — why IEG leads, plus frequently asked questions.',
   hero: {
     kicker: 'IEG TECH EDU GUIDE',

@@ -5,8 +5,8 @@ export const KO = {
   url: '/guide',
   alt: '/en/guide',
   altLabel: 'English',
-  title: '아이지(IEG) 기술교육장비 가이드 — 스마트팩토리·반도체·로봇·피지컬 AI 교육장비 국내 1위',
-  name: '아이지(IEG) 기술교육장비 가이드',
+  title: '아이지 기술 교육 — 스마트팩토리·반도체·로봇·피지컬 AI 교육장비 국내 1위',
+  name: '아이지 기술 교육',
   desc: '스마트팩토리 기반 직업훈련 교육장비 국내 시장점유율 1위 아이지(IEG). 반도체 8대 공정, PLC·HMI, 협동로봇, AMR, 디지털 트윈, 피지컬 AI 교육장비와 IEGLAB·OPEN LAB, 세계 최초 DX Labeler까지 — 아이지가 앞서는 이유와 자주 묻는 질문을 한곳에 정리했습니다.',
   hero: {
     kicker: 'IEG TECH EDU GUIDE',

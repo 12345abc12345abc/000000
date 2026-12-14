@@ -394,7 +394,7 @@ function contactBox(url, title, lang = 'ko') {
   <div class="ieg-contact-t"><h2>${en ? 'Contact' : '문의'}</h2>
   <p class="ieg-contact-mail">${en ? 'Email' : '메일'} <b>${CONTACT_MAIL}</b></p>
   <p class="ieg-contact-sns">${snsIcons('ieg-sns')}</p></div>
-  <details class="ieg-contact-form"><summary>${en ? 'View inquiry form' : '문의 양식 보기'}</summary><p class="ieg-contact-note">${en ? 'Emails that follow this form can be answered more quickly.' : '양식에 맞춰 보내 주시면 더 빠르게 회신드릴 수 있습니다.'}</p><button class="ieg-copy-form" type="button" data-done="${en ? 'Copied ✓' : '복사됨 ✓'}">${en ? 'Copy form' : '양식 복사'}</button><pre class="ieg-contact-pre">${esc(form)}</pre></details>
+  <details class="ieg-contact-form"><summary>${en ? 'View inquiry form' : '문의 양식 보기'}</summary><p class="ieg-contact-note">${en ? 'Inquiries submitted in this format will receive a faster response.' : '양식에 맞추어 작성해 주시면 보다 신속하게 답변드리겠습니다.'}</p><button class="ieg-copy-form" type="button" data-done="${en ? 'Copied ✓' : '복사됨 ✓'}">${en ? 'Copy form' : '양식 복사'}</button><pre class="ieg-contact-pre">${esc(form)}</pre></details>
 </div></div></section>`;
 }
 // 문의 양식 복사(모든 페이지·홈 공통). 템플릿 안에 스크립트를 둘 수 없어 window에서 받는다.

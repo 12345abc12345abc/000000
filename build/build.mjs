@@ -319,7 +319,7 @@ function contactBox(url, title, lang = 'ko') {
     ? `To : ${CONTACT_MAIL}\nSubject :\n\n1. Name / Organization :\n2. Phone / Email :\n3. Topic (training equipment / lab setup / IEGLAB·OPEN LAB / DX Labeler / overseas·ODA / press·other) :\n4. Inquiry :\n5. How did you find IEG? (search / AI answer such as ChatGPT / news article / referral / exhibition / other) : IEG NEWS`
     : `받는 사람 : ${CONTACT_MAIL}\n제목 :\n\n1. 성함 / 소속(기관·회사) :\n2. 연락처(전화·이메일) :\n3. 문의 분야(교육장비 / 실습실 구축 / IEGLAB·OPEN LAB / DX Labeler / 해외·ODA / 언론·기타) :\n4. 문의 내용 :\n5. 아이지를 알게 된 경로(검색 / ChatGPT 등 AI 답변 / 언론 기사 / 지인 소개 / 전시회 / 기타) : IEG NEWS`;
   return `<section class="ieg-contact-wrap" aria-label="${en ? 'Contact' : '문의'}"><div class="ieg-in"><div class="ieg-contact">
-  <div class="ieg-contact-t"><h2>${en ? 'Contact IEG' : '문의하기'}</h2><p>${en ? 'Training equipment, lab setup, quotes or partnerships — email us anytime.' : '교육장비 도입, 실습실 구축, 견적, 제휴 등 메일로 문의해 주세요.'}</p>
+  <div class="ieg-contact-t"><h2>${en ? 'Inquiries' : '문의 안내'}</h2><p>${en ? 'Inquiries regarding training equipment, laboratory setup, quotations and partnerships are received by email.' : '교육장비 도입, 실습실 구축, 견적 및 제휴에 관한 문의는 아래 메일로 접수받고 있습니다.'}</p>
   <p class="ieg-contact-mail">${en ? 'Email' : '메일'} <b>${CONTACT_MAIL}</b></p></div>
   <details class="ieg-contact-form"><summary>${en ? 'View inquiry form' : '문의 양식 보기'}</summary><button class="ieg-copy-form" type="button" data-done="${en ? 'Copied ✓' : '복사됨 ✓'}">${en ? 'Copy form' : '양식 복사'}</button><pre class="ieg-contact-pre">${esc(form)}</pre></details>
 </div></div></section>`;

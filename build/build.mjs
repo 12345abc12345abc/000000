@@ -279,7 +279,7 @@ const STATIC_CSS = styleMatch[1] + `
 .ieg-site-foot h2 { margin: 0 0 10px; font-size: 14px; font-weight: 700; color: var(--ink); }
 .ieg-site-foot ul { margin: 0; padding: 0; list-style: none; }
 .ieg-site-foot li { padding: 4px 0; line-height: 1.45; }
-.ieg-site-foot a { color: var(--muted); } .ieg-site-foot .ieg-foot-guide { grid-column: 1 / -1; margin: 8px 0 0; text-align: center; font-size: 5px; line-height: 1; letter-spacing: 0; } .ieg-site-foot .ieg-foot-guide a { color: rgba(0,0,0,0.22); } .ieg-site-foot a:hover { color: var(--red); }
+.ieg-site-foot a { color: var(--muted); } .ieg-site-foot .ieg-foot-guide { grid-column: 1 / -1; margin: 8px 0 0; text-align: center; font-size: 5px; line-height: 1; letter-spacing: 0; } .ieg-site-foot .ieg-foot-guide a, .ieg-site-foot .ieg-foot-guide a:hover, .ieg-site-foot .ieg-foot-guide a:focus { color: rgba(0,0,0,0.22); text-decoration: none; cursor: default; outline: none; } .ieg-site-foot a:hover { color: var(--red); }
 .ieg-site-foot .ieg-copy { grid-column: 1 / -1; font-size: 12px; }
 `;
 

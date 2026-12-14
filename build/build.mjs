@@ -583,7 +583,6 @@ PRESS.forEach((a, i) => {
 <a class="ieg-orig" href="${esc(a.u)}" target="_blank" rel="noopener"><span class="ieg-orig-k">${esc(a.m)} 원문 기사</span><span class="ieg-orig-t">원문 기사 전체 보기</span><span class="ieg-orig-a" aria-hidden="true">↗</span></a>
 ${a.img ? `<a href="${esc(a.u)}" target="_blank" rel="noopener" title="${esc(a.m)} 원문 기사 보기"><img class="ieg-art-img" src="${esc(hdImg(a.img))}" fetchpriority="high" decoding="async" alt="${esc(a.m)} 기사 사진: ${esc(a.t)}" referrerpolicy="no-referrer"></a>` : ''}
 ${summaryHtml(a)}
-<a class="ieg-orig is-big" href="${esc(a.u)}" target="_blank" rel="noopener"><span class="ieg-orig-k">${esc(a.m)} 원문 기사</span><span class="ieg-orig-t">원문 기사 전체 보기</span><span class="ieg-orig-a" aria-hidden="true">↗</span></a>
 <div class="ieg-btns"><a class="ieg-btn" href="/press">← 언론 보도 목록</a></div>
 ${same.length ? `<h2 class="ieg-sub">같은 소식을 다룬 다른 보도</h2><ul class="ieg-links-list">${same.map(li).join('')}</ul>` : ''}
 ${issue ? `<h2 class="ieg-sub">같은 달 소식지</h2><ul class="ieg-links-list"><li><a href="${nlUrl(issue)}">${esc(issue.title)}</a></li></ul>` : ''}

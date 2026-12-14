@@ -26,6 +26,7 @@ import { EN_MORE } from './guide-en-more.mjs';
 import { TOPICS } from './guide-topics.mjs';
 import { LEARN } from './guide-learn.mjs';
 import { FACTS, TOPIC_SUMMARY } from './facts.mjs';
+import { HOME_COMPANY } from './home-company.mjs';
 // 기본 원고에 추가 원고(사례·선택 이유·절차·용어·분야별 FAQ)를 합친다. after: 그 섹션 바로 뒤에 넣는다.
 for (const [G, M, first] of [[GUIDE_KO, KO_MORE, '아이지와 대표 제품'], [GUIDE_EN, EN_MORE, 'IEG and flagship products']]) {
   for (const x of M.sections) { const k = G.sections.findIndex(y => y.id === x.after); G.sections.splice(k + 1, 0, x); }
@@ -363,7 +364,7 @@ const WAVE_JS = html.slice(waveStart, waveEnd + 2) + "\n(function(){var c=docume
 const VERIFY_META = [['google-site-verification', process.env.GOOGLE_SITE_VERIFICATION], ['msvalidate.01', process.env.BING_SITE_VERIFICATION], ['naver-site-verification', process.env.NAVER_SITE_VERIFICATION]]
   .filter(([, v]) => v).map(([n, v]) => `<meta name="${n}" content="${esc(v)}">`).join('\n');
 // 파비콘·앱 아이콘(0/brand/ → 사이트 루트): 정식 로고를 받아 0/brand/에 favicon.ico·icon-32.png·icon-192.png·icon-512.png·apple-touch-icon.png·site.webmanifest를 두면
-// 그때부터 모든 페이지에 들어간다. 2026-12-14 사용자가 준 정식 로고(참고/0.png → 0/brand/logo.png)로 만들었다(흰 바탕 정사각형 가운데). 로고를 바꾸면 파일 이름도 새로(캐시).
+// 그때부터 모든 페이지에 들어간다. 2026-12-14 사용자가 준 정식 로고(참고/0.png → 0/brand/logo.png)로 만들었다(브라우저 탭 아이콘 favicon.ico·icon-32·192·512는 투명 배경 — 사용자 요청. apple-touch-icon만 흰 바탕: 아이폰이 투명 부분을 검게 채움). 로고를 바꾸면 파일 이름도 새로(캐시).
 const HAS_ICONS = fs.existsSync(path.join(ROOT, '0', 'brand', 'favicon.ico'));
 const ICON_LINKS = !HAS_ICONS ? '' : ['<link rel="icon" href="/favicon.ico" sizes="any">', '<link rel="icon" href="/icon-32.png" type="image/png" sizes="32x32">',
   '<link rel="apple-touch-icon" href="/apple-touch-icon.png">', '<link rel="manifest" href="/site.webmanifest">', '<meta name="theme-color" content="#FFFFFF">'].join('\n');
@@ -977,7 +978,7 @@ const HOME_TITLE_PRE = '홈';
 // 홈 '회사 소개'(사용자 요청 2026-12-14): 언론 보도로 확인된 회사 소개(ABOUT, 출처 포함) + 공식 홈페이지·IEGLAB.COM
 const homeCompany = () => `<section class="ieg-tile ieg-about-tile" aria-labelledby="ieg-company-h"><div class="ieg-in"><div class="ieg-panel ieg-home-about">
 <h2 id="ieg-company-h">회사 소개</h2>
-${ABOUT.map(t => `<p>${esc(t)}</p>`).join('\n')}
+${HOME_COMPANY.map(t => `<p>${esc(t)}</p>`).join('\n')}
 <p class="ieg-about-more">자세한 회사 정보는 <a href="${ORG.url}" target="_blank" rel="noopener">공식 홈페이지(ieg.kr)</a>, 온라인 기술교육은 <a href="https://ieglab.com/" target="_blank" rel="noopener">IEGLAB.COM</a>에서 볼 수 있습니다.</p>
 </div></div></section>`;
 const homeDigest = () => { const seen = new Set(); const items = PRESS.filter(a => { if (!bodyOf(a)) return false; const k = a.s || a.u; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 6);

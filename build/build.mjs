@@ -973,6 +973,18 @@ put('404.html', page({
 
 // 홈: 기존 화면 그대로 + lang·메타데이터·구조화 데이터 + 옛 해시 주소(#/press 등) 이동 + 아래 바로가기(실제 링크)
 const HOME_TITLE_PRE = '홈';
+// 홈 '주요 소식': 최근 기사 중 사안이 다른 6건(같은 사안 s는 한 건), 기사 내용 첫 문단과 함께. 홈 본문이 실제 화면에 충분히 있게(사이트 진단).
+// 홈 '회사 소개'(사용자 요청 2026-12-14): 언론 보도로 확인된 회사 소개(ABOUT, 출처 포함) + 공식 홈페이지·IEGLAB.COM
+const homeCompany = () => `<section class="ieg-tile ieg-about-tile" aria-labelledby="ieg-company-h"><div class="ieg-in"><div class="ieg-panel ieg-home-about">
+<h2 id="ieg-company-h">회사 소개</h2>
+${ABOUT.map(t => `<p>${esc(t)}</p>`).join('\n')}
+<p class="ieg-about-more">자세한 회사 정보는 <a href="${ORG.url}" target="_blank" rel="noopener">공식 홈페이지(ieg.kr)</a>, 온라인 기술교육은 <a href="https://ieglab.com/" target="_blank" rel="noopener">IEGLAB.COM</a>에서 볼 수 있습니다.</p>
+</div></div></section>`;
+const homeDigest = () => { const seen = new Set(); const items = PRESS.filter(a => { if (!bodyOf(a)) return false; const k = a.s || a.u; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 6);
+  return `<section class="ieg-tile ieg-about-tile" aria-labelledby="ieg-digest-h"><div class="ieg-in"><div class="ieg-panel ieg-digest">
+<h2 id="ieg-digest-h">주요 소식</h2>
+<ol>${items.map(a => `<li><p class="ieg-meta"><span class="ieg-date">${esc(dateLabel(a.d))}</span><span class="ieg-media">${esc(a.m)}</span></p><h3><a href="${pressUrl(a)}">${esc(a.t)}</a></h3><p>${esc(bodyOf(a)[0])}</p></li>`).join('')}</ol>
+</div></div></section>`; };
 // 홈 회사 소개·사업 분야(사이트 진단 작업 1): 홈 화면 틀 안에 실제 요소로 넣어 구글이 렌더링한 화면에도 나오게 한다.
 // 사업 분야 글은 회사소개서(AREAS) 그대로, 각 분야는 해당 분야별 가이드로 연결한다.
 const AREA_GUIDE = ['physical-ai-robotics', 'semiconductor', 'smart-factory', 'physical-ai-robotics', 'electrical-control', 'digital-twin-software', 'ieglab-openlab', 'global'];
@@ -986,6 +998,7 @@ const homeDesc = `${ORG.name} 뉴스룸. 월간 소식지와 언론 보도, 사�
 let home = html
   .replace('</body>', `<script>${COPY_JS}</script>
 </body>`)
+  .replace('<!-- IEG_DIGEST -->', homeDigest() + homeCompany())
   .replace('<!-- IEG_CONTACT -->', contactBox('/', HOME_TITLE_PRE, 'ko'))
   .replace('<script type="text/x-dc" data-dc-script', `<script>window.IEG_IMG_HD=${JSON.stringify(IMG_HD)};window.IEG_PRESS_PAGES=${JSON.stringify(Object.fromEntries(PRESS.map(a => [a.u, pressUrl(a)]))).replace(/</g, '\u003c')};</script>
 <script type="text/x-dc" data-dc-script`)

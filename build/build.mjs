@@ -270,9 +270,9 @@ const STATIC_CSS = styleMatch[1] + `
 .ieg-contact-form { flex: 1 0 100%; margin: 0; }
 .ieg-contact-form summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink); }
 .ieg-contact-form summary:hover { color: var(--red); }
-.ieg-copy-form { display: inline-flex; align-items: center; height: 28px; margin: 10px 0 0; padding: 0 12px; border: 1px solid rgba(0,0,0,0.16); border-radius: 999px; background: #fff; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600; vertical-align: middle; cursor: pointer; }
+.ieg-copy-form { display: inline-flex; align-items: center; height: 30px; margin: 16px 0 0; padding: 0 14px; border: 1px solid rgba(0,0,0,0.16); border-radius: 999px; background: #fff; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600; vertical-align: middle; cursor: pointer; }
 .ieg-copy-form:hover { border-color: var(--red); color: var(--red); }
-.ieg-contact-pre { margin: 10px 0 0; box-sizing: border-box; max-width: 100%; min-width: 0; margin: 0; padding: 16px 18px; border-radius: 12px; background: var(--parch); font-family: var(--font-text); font-size: 14px; line-height: 1.7; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; color: var(--ink); -webkit-user-select: text; user-select: text; }
+.ieg-contact-pre { margin: 14px 0 0; box-sizing: border-box; max-width: 100%; min-width: 0; padding: 16px 18px; border-radius: 12px; background: var(--parch); font-family: var(--font-text); font-size: 14px; line-height: 1.7; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; color: var(--ink); -webkit-user-select: text; user-select: text; }
 .ieg-site-foot, .ieg-site-foot { padding: 40px 0 56px; font-size: 14px; color: var(--muted); }
 .ieg-site-foot .ieg-in { display: grid; gap: 24px; }
 @media (min-width: 900px) { .ieg-site-foot .ieg-in { grid-template-columns: 1.4fr 1fr 1fr; } }

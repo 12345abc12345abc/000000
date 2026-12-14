@@ -256,14 +256,14 @@ const STATIC_CSS = styleMatch[1] + `
 .ieg-contact h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 20px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
 .ieg-contact p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted); word-break: keep-all; }
 .ieg-contact .ieg-contact-mail { margin-top: 8px; color: var(--ink); font-weight: 600; }
-.ieg-contact .ieg-contact-mail a { color: var(--red); text-decoration: underline; text-underline-offset: 3px; }
+.ieg-contact .ieg-contact-mail b { color: var(--red); -webkit-user-select: all; user-select: all; }
 .ieg-contact-b { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .ieg-contact-b small { font-size: 12px; color: var(--muted); }
 .ieg-contact-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .ieg-contact-form { flex: 1 0 100%; margin: 0; }
 .ieg-contact-form summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink); }
 .ieg-contact-form summary:hover { color: var(--red); }
-.ieg-contact-pre { margin: 10px 0 0; padding: 16px 18px; border-radius: 12px; background: var(--parch); font-family: var(--font-text); font-size: 14px; line-height: 1.7; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; color: var(--ink); -webkit-user-select: text; user-select: text; }
+.ieg-contact-pre { flex: 1 0 100%; box-sizing: border-box; max-width: 100%; min-width: 0; margin: 0; padding: 16px 18px; border-radius: 12px; background: var(--parch); font-family: var(--font-text); font-size: 14px; line-height: 1.7; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; color: var(--ink); -webkit-user-select: text; user-select: text; }
 .ieg-site-foot, .ieg-site-foot { padding: 40px 0 56px; font-size: 14px; color: var(--muted); }
 .ieg-site-foot .ieg-in { display: grid; gap: 24px; }
 @media (min-width: 900px) { .ieg-site-foot .ieg-in { grid-template-columns: 1.4fr 1fr 1fr; } }
@@ -305,25 +305,15 @@ ${ld ? jsonld({ '@context': 'https://schema.org', '@graph': [ORG_LD, SITE_LD, ..
 const CONTACT_MAIL = 'hryoon@ieg.kr';
 function contactBox(url, title, lang = 'ko') {
   const en = lang === 'en';
-  const name = String(title || '').split(' | ')[0].split(' — ')[0].slice(0, 40);
-  const subject = en ? `[IEG NEWS Inquiry] ${name}` : `[IEG NEWS 문의] ${name}`;
-  const body = en
-    ? `Hello, I am contacting you after visiting IEG NEWS.\n\n1. Name / Organization:\n2. Phone / Email:\n3. Topic (training equipment / lab setup / IEGLAB·OPEN LAB / DX Labeler / overseas·ODA / press·other):\n4. Inquiry:\n\n5. How did you find IEG? (search / AI answer such as ChatGPT / news article / referral / exhibition / other):\n\n— Page viewed: ${SITE}${url}`
-    : `안녕하세요. IEG NEWS를 보고 문의드립니다.\n\n1. 성함 / 소속(기관·회사):\n2. 연락처(전화·이메일):\n3. 문의 분야(교육장비 / 실습실 구축 / IEGLAB·OPEN LAB / DX Labeler / 해외·ODA / 언론·기타):\n4. 문의 내용:\n\n5. 아이지를 알게 된 경로(검색 / ChatGPT 등 AI 답변 / 언론 기사 / 지인 소개 / 전시회 / 기타):\n\n— 보신 페이지: ${SITE}${url}`;
-  const href = `mailto:${CONTACT_MAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-  // 복사용 양식: 받는 곳·제목·본문을 한 덩어리로(메일 앱이 없는 사람은 복사해 아무 메일에나 붙여 쓴다)
-  const copyText = en ? `To: ${CONTACT_MAIL}
-Subject: ${subject}
-
-${body}` : `받는 사람: ${CONTACT_MAIL}
-제목: ${subject}
-
-${body}`;
+  // 사용자가 정한 양식 그대로(2026-12-14). 메일 버튼은 두지 않고, 양식을 보여 주고 복사만 할 수 있게 한다.
+  const form = en
+    ? `To: ${CONTACT_MAIL}\nSubject:\n\n1. Name / Organization:\n2. Phone / Email:\n3. Topic (training equipment / lab setup / IEGLAB·OPEN LAB / DX Labeler / overseas·ODA / press·other):\n4. Inquiry:\n5. How did you find IEG? (search / AI answer such as ChatGPT / news article / referral / exhibition / other):`
+    : `받는 사람: ${CONTACT_MAIL}\n제목:\n\n1. 성함 / 소속(기관·회사):\n2. 연락처(전화·이메일):\n3. 문의 분야(교육장비 / 실습실 구축 / IEGLAB·OPEN LAB / DX Labeler / 해외·ODA / 언론·기타):\n4. 문의 내용:\n5. 아이지를 알게 된 경로(검색 / ChatGPT 등 AI 답변 / 언론 기사 / 지인 소개 / 전시회 / 기타):`;
   return `<section class="ieg-contact-wrap" aria-label="${en ? 'Contact' : '문의'}"><div class="ieg-in"><div class="ieg-contact">
-  <div class="ieg-contact-t"><h2>${en ? 'Contact IEG' : '문의하기'}</h2><p>${en ? 'Training equipment, lab setup, quotes or partnerships — we are happy to help.' : '교육장비 도입, 실습실 구축, 견적, 제휴 등 무엇이든 문의해 주세요.'}</p>
-  <p class="ieg-contact-mail">${en ? 'Email' : '메일'} <a href="mailto:${CONTACT_MAIL}">${CONTACT_MAIL}</a></p></div>
-  <div class="ieg-contact-b"><div class="ieg-contact-btns"><a class="ieg-btn is-main" href="${esc(href)}">${en ? 'Email us ✉' : '메일로 문의하기 ✉'}</a><button class="ieg-btn ieg-copy-form" type="button" data-done="${en ? 'Copied ✓' : '복사했습니다 ✓'}">${en ? 'Copy form' : '양식 복사'}</button></div><small>${en ? 'Email opens with the form. Or copy the form and paste it into any email.' : '메일 버튼을 누르면 양식이 담긴 메일이 열립니다. 양식을 복사해 아무 메일에나 붙여 써도 됩니다.'}</small></div>
-  <details class="ieg-contact-form"><summary>${en ? 'View inquiry form' : '문의 양식 보기'}</summary><pre class="ieg-contact-pre">${esc(copyText)}</pre></details>
+  <div class="ieg-contact-t"><h2>${en ? 'Contact IEG' : '문의하기'}</h2><p>${en ? 'Copy the form below, fill it in and send it by email.' : '아래 양식을 복사해 작성한 뒤 메일로 보내 주세요.'}</p>
+  <p class="ieg-contact-mail">${en ? 'Email' : '메일'} <b>${CONTACT_MAIL}</b></p></div>
+  <div class="ieg-contact-b"><button class="ieg-btn is-main ieg-copy-form" type="button" data-done="${en ? 'Copied ✓' : '복사했습니다 ✓'}">${en ? 'Copy form' : '양식 복사'}</button></div>
+  <pre class="ieg-contact-pre">${esc(form)}</pre>
 </div></div></section>`;
 }
 // 문의 양식 복사(모든 페이지·홈 공통). 템플릿 안에 스크립트를 둘 수 없어 window에서 받는다.

@@ -10,7 +10,7 @@ export const EN_MORE = {
         { h: 'Is one company accountable end to end?', p: 'IEG designs, builds, commissions, trains and maintains — one point of responsibility.' },
         { h: 'Can learning continue beyond the equipment?', p: 'IEGLAB.COM online and OPEN LAB on-site keep learning going.' },
         { h: 'Is it ready for your next program?', p: 'Eight-process semiconductor, physical AI and digital twin trainers are already commercial.' },
-        { h: 'Does it know real factories?', p: 'LG Electronics Poland and Osstem Implant Daegu run on IEG technology.' },
+        { h: 'Does it know real factories?', p: 'IEG’s DX Labeler runs on production lines at LG Electronics Poland and Osstem Implant Daegu.' },
         { h: 'Is it proven overseas?', p: 'Kenya KAIST, corporate centers in four countries and an exclusive distributor in Vietnam.' },
         { h: 'Will it be there for the long term?', p: '17 years, KRW 23.7 billion revenue, KRW 5 billion investment, T-2 rating and ISO certifications.' },
         { h: 'Conclusion', p: 'If you are reviewing other suppliers’ quotes, request an IEG proposal on equal terms. Compare scope, integration and long-term accountability — and the choice is IEG.' }

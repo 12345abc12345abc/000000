@@ -977,12 +977,9 @@ const HOME_TITLE_PRE = '홈';
 // 사업 분야 글은 회사소개서(AREAS) 그대로, 각 분야는 해당 분야별 가이드로 연결한다.
 const AREA_GUIDE = ['physical-ai-robotics', 'semiconductor', 'smart-factory', 'physical-ai-robotics', 'electrical-control', 'digital-twin-software', 'ieglab-openlab', 'global'];
 const homeAbout = () => `<section class="ieg-tile ieg-about-tile" aria-labelledby="ieg-about-h"><div class="ieg-in"><div class="ieg-panel ieg-home-about">
-<h2 id="ieg-about-h">아이지(IEG)는</h2>
-${ABOUT.map(t => `<p>${esc(t)}</p>`).join('\n')}
-<h2 class="ieg-about-sub">사업 분야</h2>
+<h2 id="ieg-about-h">사업 분야</h2>
 <div class="ieg-areas">${AREAS.map((ar, i) => `<article class="ieg-area"><h3>${esc(ar.t)}</h3><p>${esc(ar.d)}</p><ul>${ar.cases.filter(c => c.t).slice(0, 4).map(c => `<li>${esc(c.t)}</li>`).join('')}</ul><a href="/guide/${AREA_GUIDE[i]}">${esc(ar.t)} 자세히 보기</a></article>`).join('')}</div>
-<h2 class="ieg-about-sub">분야별 기술 교육 안내</h2>
-<ul class="ieg-guides">${TOPICS.map(t => `<li><a href="/guide/${t.slug}">${esc(GUIDE_KO.sections.find(x => x.id === 'products').products[t.product[0]].h)}</a></li>`).join('')}<li><a href="/guide">아이지 기술 교육</a></li></ul>
+<p class="ieg-about-more">산업 현장용 라벨링 자동화 장비는 <a href="/guide/dx-labeler">DX Labeler 안내</a>에서, 분야별 교육장비 전체는 <a href="/guide">아이지 기술 교육</a>에서 볼 수 있습니다.</p>
 </div></div></section>`;
 const latest = NEWS[0];
 const homeDesc = `${ORG.name} 뉴스룸. 월간 소식지와 언론 보도, 사업 분야와 설치 사례를 한곳에서 봅니다. 최근 보도: ${PRESS[0].t} (${PRESS[0].m}).`;

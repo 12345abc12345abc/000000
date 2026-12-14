@@ -289,10 +289,11 @@
 - 네이버 서치어드바이저 소유 확인 파일: 0/naveraf9324587c1df034951b1d753efab9b3.html → 사이트 루트(/naveraf9324587c1df034951b1d753efab9b3.html). 지우지 않는다(지우면 네이버 소유 확인이 풀린다).
 
 ## 사이트 진단 반영 (2026-12-14, 참고/IEGNEWS_사이트진단 지시서)
-- **홈 본문이 실제 화면에도**: 홈 화면 틀에 `<main id="main">`(설명형 H1 'IEG NEWS — 주식회사 아이지(IEG) 뉴스룸'은 .sr-only — display:none 아님) + 회사 소개(ABOUT)·사업 분야 8개(AREAS 그대로, 분야별 가이드 링크)·분야별 기술 교육 안내(가이드 8개) — 빌드가 `<!-- IEG_ABOUT -->` 자리를 homeAbout()로 채움. 문의는 `<footer class="ieg-home-foot">` 안.
+- **홈 본문이 실제 화면에도**: 홈 화면 틀에 `<main id="main">`(설명형 H1 'IEG NEWS — 주식회사 아이지(IEG) 뉴스룸'은 .sr-only — display:none 아님) + 사업 분야 8개(AREAS 그대로, 분야별 가이드 링크) + 아래 한 줄 문장 링크(DX Labeler 안내·아이지 기술 교육). **회사 소개 문단('아이지(IEG)는…')은 홈에 두지 않는다**(사용자 요청 — 기사 페이지·가이드·llms.txt에 있음). 알약(태그)처럼 늘어놓은 링크 목록은 AI 티가 난다고 해 쓰지 않는다 — 빌드가 `<!-- IEG_ABOUT -->` 자리를 homeAbout()로 채움. 문의는 `<footer class="ieg-home-foot">` 안.
 - **제호는 H1이 아니다**(`<p class="ieg-mark">`). 페이지마다 H1은 하나(홈은 숨긴 설명형 H1, 기사는 기사 제목).
 - **본문 바로가기**(`.skip-link`, href="#main")를 모든 페이지 맨 앞에. 빌드 페이지 `<main id="main">`.
 - **공유 이미지**: 기사 페이지 og:image·Article.image = /og-default.png(0/brand, IEG NEWS 소유). 언론사 사진은 기사 본문·홈 카드에 그대로 쓴다(사용자: 회사 기사라 사용 가능, 2026-12-14). Article에 dateModified.
 - **메일 주소는 mailto 링크**(주소 글자 자체, 버튼 아님). Organization contactPoint(메일). 전화·주소는 넣지 않는다(사용자: 메일만).
 - **파비콘·로고**: 사용자가 준 정식 로고(참고/0.png, 빨강·노랑 iEG) → 0/brand/logo.png(Organization.logo)와 흰 바탕 정사각형 아이콘. 0/brand/에 favicon.ico(16·32·48)·icon-32.png·icon-192.png·icon-512.png·apple-touch-icon.png(180)·site.webmanifest를 두면 모든 페이지 head와 Organization.logo에 자동으로 들어간다(HAS_ICONS). 임시 아이콘은 쓰지 않는다.
 - 검증: 참고/IEGNEWS_사이트진단/verify_seo.py(정적) + 지시서의 브라우저 스니펫(렌더링: h1 1개 설명형, 본문 ≥2000자, /guide/* 8개, main·footer 1개, #main 첫 포커스).
+- 문구는 **과장은 하되 거짓은 없게**(사용자 요청 2026-12-14): '1위'는 스마트팩토리 직업훈련 교육장비 분야로 한정, '유일·아이지만·가장 먼저(first)' 같은 근거 없는 독점·최초 표현 금지, 회사 발표(AMR 성능·가격 등)는 '아이지는 …라고 밝혔다'로, DX Labeler 가동 현장은 '생산라인에서 DX Labeler가 가동'(공장 전체가 아이지 기술로 돈다 X).

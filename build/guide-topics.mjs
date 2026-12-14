@@ -20,7 +20,7 @@ export const TOPICS = [
       ]
     },
     en: {
-      title: 'Smart Factory Training Equipment — IEG, Korea’s No.1 Smart Learning Factory Supplier',
+      title: 'Smart Factory Training Equipment — IEG, No.1 in Korean Smart Factory Vocational Training Equipment',
       desc: 'IEG is Korea’s market-share leader in smart factory–based vocational training equipment: Korea’s first Smart Learning Factory, SLF testbeds, national exam workstations and integrated PLC/HMI/vision/cobot trainers.',
       h1: 'Smart Factory Training,<br>Korea’s No.1',
       kw: ['smart factory training equipment', 'smart factory trainer', 'smart learning factory', 'smart factory testbed', 'PLC HMI training', 'education MES', 'smart factory simulator'],
@@ -41,7 +41,7 @@ export const TOPICS = [
       intro: [
         '반도체 교육은 오랫동안 전문 오퍼레이터가 실제 설비를 운용하는 모습을 지켜보는 데 그쳤습니다. 아이지(IEG)는 이 한계를 깼습니다. 웨이퍼 제조부터 언로딩·패키징까지 반도체 8대 공정을 8종의 교육 모듈로 나눠, 학생이 설비를 직접 조작하고 장비를 설계·제작하며 전체 공정 흐름을 이해하도록 만들었습니다.',
         '포토 공정은 LPM, 얼라이너, 스핀 코터, 디벨로퍼, 베이크, 플라즈마 등으로 세분화해 모듈별 심화 학습이 가능합니다. 플라즈마 응용 실습장비는 공정 장치의 제어, 분해·조립, 레시피 제어, 테스트까지 지원하고, RF 발생기와 스로틀 밸브 등과 이더넷·RS-232로 통신합니다. 설비보전·유지보수 실습장비로 반도체 장비 유지보수 인력까지 기릅니다.',
-        '약 1년 6개월 개발한 이 장비는 이미 전문대학교, 직업대학교, 반도체 마이스터고 등 10여 개 교육현장에 납품됐습니다. 정부의 반도체 인재 양성 정책으로 실습 수요가 커지는 지금, 가장 먼저 현장에서 검증된 반도체 교육장비가 아이지입니다. IEGLAB.COM에서는 반도체 제조 공정 과정을 영상·3D·VR·시뮬레이션으로 함께 배울 수 있습니다.'
+        '약 1년 6개월 개발한 이 장비는 이미 전문대학교, 직업대학교, 반도체 마이스터고 등 10여 개 교육현장에 납품됐습니다. 정부의 반도체 인재 양성 정책으로 실습 수요가 커지는 지금, 이미 현장에서 검증된 반도체 교육장비가 아이지입니다. IEGLAB.COM에서는 반도체 제조 공정 과정을 영상·3D·VR·시뮬레이션으로 함께 배울 수 있습니다.'
       ]
     },
     en: {
@@ -64,9 +64,9 @@ export const TOPICS = [
       h1: '피지컬 AI·로봇 교육,<br>아이지가 먼저 했습니다',
       kw: ['피지컬 AI 교육장비', '피지컬 AI 교육', '협동로봇 교육장비', '로봇 실습실 구축', 'NVIDIA Isaac Sim 교육', 'AMR 국산', '아이모바', '머신텐딩 교육', '로봇 실증센터', 'AI 비전 검사 교육'],
       intro: [
-        'AI가 화면 안에서만 움직이는 교육은 끝났습니다. 피지컬 AI는 AI의 판단을 로봇과 설비의 실제 동작으로 옮기는 기술이고, 아이지(IEG)는 이를 교육 현장에 가장 먼저 가져온 회사입니다. 2026 산업AI EXPO에서 AI와 자동화를 결합한 실습장비 Physical AI와 NVIDIA Isaac Sim 기반 협동로봇 검증 시스템을 선보였습니다.',
+        'AI가 화면 안에서만 움직이는 교육은 끝났습니다. 피지컬 AI는 AI의 판단을 로봇과 설비의 실제 동작으로 옮기는 기술이고, 아이지(IEG)는 이를 교육 현장에 가져온 회사입니다. 2026 산업AI EXPO에서 AI와 자동화를 결합한 실습장비 Physical AI와 NVIDIA Isaac Sim 기반 협동로봇 검증 시스템을 선보였습니다.',
         '이 시스템은 AI 비전으로 작업물의 종류와 위치를 인식하고, 가상환경에서 로봇 동작과 충돌 가능성을 미리 검증한 뒤 실제 협동로봇을 움직입니다. 아이지는 전북대 피지컬 AI 실증센터와 한국로봇산업진흥원 5G 로봇 실증센터(10여 종 이기종 로봇·5G 통합관제)를 구축했고, 경기도 피지컬 AI 협의체에 피지컬 AI 기업으로 참여하고 있습니다. 2026년에는 한국폴리텍대학 신기술교육원과 피지컬AI 교육 협약을 맺었습니다.',
-        '로봇 사업은 디지털트윈 기반 머신텐딩, AMR, LMS, 서비스 로봇의 네 축으로 성장하고 있습니다. 자체 개발한 국산 AMR 아이모바(i-MOBA)는 KC 인증을 받았고, 선진국 메이커 수준의 하드웨어·소프트웨어 성능에 가격은 약 20% 낮췄습니다. 하드웨어만 다루는 로봇 SI를 넘어 디지털트윈과 하드웨어를 통합하는 것이 아이지의 강점입니다.'
+        '로봇 사업은 디지털트윈 기반 머신텐딩, AMR, LMS, 서비스 로봇의 네 축으로 성장하고 있습니다. 자체 개발한 국산 AMR 아이모바(i-MOBA)는 KC 인증을 받았고, 아이지는 선진국 메이커 수준의 하드웨어·소프트웨어 성능에 가격은 약 20% 낮췄다고 밝혔습니다. 하드웨어만 다루는 로봇 SI를 넘어 디지털트윈과 하드웨어를 통합하는 것이 아이지의 강점입니다.'
       ]
     },
     en: {
@@ -75,8 +75,8 @@ export const TOPICS = [
       h1: 'Physical AI and Robotics,<br>IEG Did It First',
       kw: ['physical AI training', 'cobot training system', 'robotics lab setup', 'NVIDIA Isaac Sim training', 'Korean AMR', 'machine tending training'],
       intro: [
-        'Physical AI turns AI decisions into real robot and machine motion, and IEG was first to bring it into the classroom — unveiling its Physical AI trainer and an NVIDIA Isaac Sim–based cobot verification system at the 2026 Industrial AI EXPO.',
-        'IEG built the Jeonbuk National University physical AI center and the KIRIA 5G robot center, and its KC-certified i-MOBA AMR matches leading foreign makers at about 20% lower cost.'
+        'Physical AI turns AI decisions into real robot and machine motion, and IEG brings it into the classroom — unveiling its Physical AI trainer and an NVIDIA Isaac Sim–based cobot verification system at the 2026 Industrial AI EXPO.',
+        'IEG built the Jeonbuk National University physical AI center and the KIRIA 5G robot center, and IEG says its KC-certified i-MOBA AMR matches leading foreign makers at about 20% lower cost.'
       ]
     }
   },

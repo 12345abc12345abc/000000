@@ -1938,9 +1938,9 @@ class Component extends DCLogic {
 
     // 기사를 누르면 IEG NEWS 기사 페이지(/press/…)로 간다. 그 페이지에서 원문 기사로 넘어간다.
     // 지도(window.IEG_PRESS_PAGES)는 배포 빌드가 넣는다. 지도가 없으면(로컬 미리보기) 원문으로 바로 간다.
-    const pages = window.IEG_PRESS_PAGES || {};
+    const pressPages = window.IEG_PRESS_PAGES || {};
     const card = (a) => ({
-      date: dateLabel(a.d), media: a.m, title: a.t, url: pages[a.u] || a.u, target: pages[a.u] ? '_self' : '_blank',
+      date: dateLabel(a.d), media: a.m, title: a.t, url: pressPages[a.u] || a.u, target: pressPages[a.u] ? '_self' : '_blank',
       note: a.note || '', img: a.img && !s.brokenImg[a.img] ? a.img : ''
     });
     // 홈: 사진이 있는 최근 기사 PRESS_PREVIEW건을 신문 1면처럼 싣는다. 사진이 깨지면 다음 사진 기사가 올라온다.

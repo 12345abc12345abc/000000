@@ -284,3 +284,4 @@
 - 공식 SNS(build.mjs SOCIAL): YouTube https://www.youtube.com/@IEGkr, Instagram https://www.instagram.com/ieg.kr/, Facebook https://www.facebook.com/ieg.kr — 하단 회사 칸, 문의 상자(홈 포함), Organization sameAs, llms.txt에 넣는다.
 - /guide 디자인(2026-12-14): 목차는 짧은 이름(SHORT), PC 줄바꿈·휴대폰 가로 밀기(끝 흐림), 보고 있는 섹션 강조(TOC_JS). 연혁은 동그라미 중심이 선 위에 오게(칸마다 ::after 선). 휴대폰에서 숫자 카드·분야별 가이드 2열.
 - 가이드(/guide) 명칭은 '아이지 기술 교육'(영문 'IEG Technical Education')이다(사용자 지정 2026-12-14). '기술교육장비 가이드'라고 쓰지 않는다.
+- 문의 양식 제목 줄: '제목 : [IEG문의] 소속_분야_내용 요약'(영문 'Subject : [IEG Inquiry] Organization_Topic_Summary') — 메일함에서 머리말로 모으고 소속·분야별로 보기 쉽게(사용자 결정 2026-12-14).

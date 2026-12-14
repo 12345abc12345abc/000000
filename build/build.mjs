@@ -986,9 +986,9 @@ const homeCompany = () => { const C = HOME_COMPANY;
 <h3 class="ieg-co-h">사업 분야</h3>
 <div class="ieg-co-areas">${AREAS.map((ar, i) => `<article class="ieg-co-card">
 <a class="ieg-co-img" href="/guide/${AREA_GUIDE[i]}" tabindex="-1" aria-hidden="true"><img src="${esc(ar.img)}" alt="" loading="lazy" decoding="async"></a>
-<div class="ieg-co-body"><h4><a href="/guide/${AREA_GUIDE[i]}">${esc(ar.t)}</a></h4><p class="ieg-co-sub">${esc(ar.d)}</p><p>${esc(C.areas[i].body)}</p>
+<h4><a href="/guide/${AREA_GUIDE[i]}">${esc(ar.t)}</a></h4><p class="ieg-co-sub">${esc(ar.d)}</p><p class="ieg-co-txt">${esc(C.areas[i].body)}</p>
 <p class="ieg-co-who"><b>이런 곳에 맞습니다</b>${esc(C.areas[i].who)}</p>
-<a class="ieg-co-more" href="/guide/${AREA_GUIDE[i]}">자세히 보기 →</a></div></article>`).join('')}</div>
+<a class="ieg-co-more" href="/guide/${AREA_GUIDE[i]}">자세히 보기 →</a></article>`).join('')}</div>
 <h3 class="ieg-co-h">아이지와 함께하는 방법</h3>
 <ol class="ieg-co-steps">${C.steps.map((st, n) => `<li><span>STEP ${n + 1}</span><b>${esc(st.h)}</b><p>${esc(st.p)}</p></li>`).join('')}</ol>
 <p class="ieg-about-more">자세한 회사 정보는 <a href="${ORG.url}" target="_blank" rel="noopener">공식 홈페이지(ieg.kr)</a>, 온라인 기술교육은 <a href="https://ieglab.com/" target="_blank" rel="noopener">IEGLAB.COM</a>에서 볼 수 있습니다.</p>

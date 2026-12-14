@@ -120,6 +120,8 @@ const ORG_LD = { '@type': 'Organization', '@id': SITE + '/#org', name: ORG.name,
   sameAs: ['https://ieglab.com/', ...SOCIAL.map(([, u]) => u)], foundingDate: '2009-03',
   address: { '@type': 'PostalAddress', addressLocality: '성남시', addressRegion: '경기도', addressCountry: 'KR' },
   description: '스마트팩토리·반도체·로봇·피지컬 AI·전기전자 기술교육장비와 MES·디지털 트윈·XR 교육 소프트웨어를 개발하는 테크에듀 기업. 온라인 기술교육 플랫폼 IEGLAB.COM과 오프라인 실습 공간 OPEN LAB 운영.',
+  contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer support', email: 'hryoon@ieg.kr', availableLanguage: ['ko', 'en'] }],
+  ...(fs.existsSync(path.join(ROOT, '0', 'brand', 'icon-512.png')) ? { logo: { '@type': 'ImageObject', url: SITE + '/icon-512.png', width: 512, height: 512 } } : {}),
   knowsAbout: ['스마트팩토리 교육장비', '반도체 공정 교육장비', '피지컬 AI 교육장비', '협동로봇 교육장비', 'AMR', '디지털 트윈', 'PLC 실습장비', 'MES', 'XR 교육 콘텐츠', '라벨링 자동화'] };
 const SITE_LD = { '@type': 'WebSite', '@id': SITE + '/#site', name: 'IEG NEWS', url: SITE + '/', inLanguage: 'ko', publisher: { '@id': SITE + '/#org' } };
 const crumbs = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([name, url], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + url })) });
@@ -318,7 +320,8 @@ const STATIC_CSS = styleMatch[1] + `
 .ieg-contact h2 { margin: 0 0 6px; font-family: var(--font-display); font-size: 20px; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
 .ieg-contact p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--muted); word-break: keep-all; }
 .ieg-contact .ieg-contact-mail { margin-top: 8px; color: var(--ink); font-weight: 600; }
-.ieg-contact .ieg-contact-mail b { color: var(--red); -webkit-user-select: all; user-select: all; }
+.ieg-contact .ieg-contact-mail a { color: var(--red); font-weight: 700; -webkit-user-select: all; user-select: all; }
+.ieg-contact .ieg-contact-mail a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ieg-contact-b { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .ieg-contact-b small { font-size: 12px; color: var(--muted); }
 .ieg-contact-btns { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -359,12 +362,20 @@ const WAVE_JS = html.slice(waveStart, waveEnd + 2) + "\n(function(){var c=docume
 //  BING_SITE_VERIFICATION → msvalidate.01, NAVER_SITE_VERIFICATION → naver-site-verification
 const VERIFY_META = [['google-site-verification', process.env.GOOGLE_SITE_VERIFICATION], ['msvalidate.01', process.env.BING_SITE_VERIFICATION], ['naver-site-verification', process.env.NAVER_SITE_VERIFICATION]]
   .filter(([, v]) => v).map(([n, v]) => `<meta name="${n}" content="${esc(v)}">`).join('\n');
+// 파비콘·앱 아이콘(0/brand/ → 사이트 루트): 정식 로고를 받아 0/brand/에 favicon.ico·icon-32.png·icon-192.png·icon-512.png·apple-touch-icon.png·site.webmanifest를 두면
+// 그때부터 모든 페이지에 들어간다(사용자가 정식 로고를 주기로 함, 2026-12-14 — 임시 아이콘은 쓰지 않는다).
+const HAS_ICONS = fs.existsSync(path.join(ROOT, '0', 'brand', 'favicon.ico'));
+const ICON_LINKS = !HAS_ICONS ? '' : ['<link rel="icon" href="/favicon.ico" sizes="any">', '<link rel="icon" href="/icon-32.png" type="image/png" sizes="32x32">',
+  '<link rel="apple-touch-icon" href="/apple-touch-icon.png">', '<link rel="manifest" href="/site.webmanifest">', '<meta name="theme-color" content="#FFFFFF">'].join('\n');
+// 기사 공유 이미지(og:image·Article.image): 언론사 사진 대신 IEG NEWS 소유 이미지(사이트 진단 작업 4)
+const OG_DEFAULT = SITE + '/og-default.png';
 const ROBOTS_INDEX = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 function headMeta({ title, desc, url, image, type = 'website', ld, lang = 'ko', alternates, robots = ROBOTS_INDEX }) {
   return `<title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <meta name="robots" content="${robots}">
 ${VERIFY_META}
+${ICON_LINKS}
 <link rel="canonical" href="${SITE}${url}">
 <meta property="og:site_name" content="IEG NEWS">
 <meta property="og:locale" content="${lang === 'en' ? 'en_US' : 'ko_KR'}">
@@ -392,7 +403,7 @@ function contactBox(url, title, lang = 'ko') {
     : `받는 사람 : ${CONTACT_MAIL}\n제목 : [IEG문의] 소속_분야_내용 요약\n\n1. 성함 / 소속(기관·회사) :\n2. 연락처(전화·이메일) :\n3. 문의 분야(교육장비 / 실습실 구축 / IEGLAB·OPEN LAB / DX Labeler / 해외·ODA / 언론·기타) :\n4. 문의 내용 :\n5. 아이지를 알게 된 경로(검색 / ChatGPT 등 AI 답변 / 언론 기사 / 지인 소개 / 전시회 / 기타) : IEG NEWS`;
   return `<section class="ieg-contact-wrap" aria-label="${en ? 'Contact' : '문의'}"><div class="ieg-in"><div class="ieg-contact">
   <div class="ieg-contact-t"><h2>${en ? 'Contact' : '문의'}</h2>
-  <p class="ieg-contact-mail">${en ? 'Email' : '메일'} <b>${CONTACT_MAIL}</b></p>
+  <p class="ieg-contact-mail">${en ? 'Email' : '메일'} <a href="mailto:${CONTACT_MAIL}">${CONTACT_MAIL}</a></p>
   <p class="ieg-contact-sns">${snsIcons('ieg-sns')}</p></div>
   <details class="ieg-contact-form"><summary>${en ? 'View inquiry form' : '문의 양식 보기'}</summary><p class="ieg-contact-note">${en ? 'Inquiries submitted in this format will receive a faster response.' : '양식에 맞추어 작성해 주시면 보다 신속하게 답변드리겠습니다.'}</p><button class="ieg-copy-form" type="button" data-done="${en ? 'Copied ✓' : '복사됨 ✓'}">${en ? 'Copy form' : '양식 복사'}</button><pre class="ieg-contact-pre">${esc(form)}</pre></details>
 </div></div></section>`;
@@ -449,6 +460,7 @@ ${ANALYTICS}
 <body>
 <canvas class="ieg-fx" aria-hidden="true"></canvas>
 <div class="ieg-wrap">
+  <a class="skip-link" href="#main">${lang === 'en' ? 'Skip to content' : '본문 바로가기'}</a>
   <header class="ieg-nav">
     <div class="ieg-in">
       <p class="ieg-mark"><a href="/">IEG<span> NEWS</span></a></p>
@@ -459,7 +471,7 @@ ${ANALYTICS}
       </nav>
     </div>
   </header>
-  <main>
+  <main id="main">
 ${body}
   </main>
 ${contactBox(url, title, lang)}
@@ -542,13 +554,13 @@ PRESS.forEach((a, i) => {
     : `${a.m} ${dateLabel(a.d)} 보도: ${a.t}. ${ORG.name} 관련 언론 보도를 소개하고 언론사 원문으로 연결합니다.`;
   const li = (b) => `<li><div class="ieg-meta"><span class="ieg-date">${esc(dateLabel(b.d))}</span><span class="ieg-media">${esc(b.m)}</span></div><a href="${pressUrl(b)}">${esc(b.t)}</a></li>`;
   put(`${url.slice(1)}/index.html`, page({
-    title, desc, url, image: hdImg(a.img), type: 'article', active: 'press',
+    title, desc, url, image: OG_DEFAULT, type: 'article', active: 'press',
     ld: [
       // 이 페이지 = IEG NEWS가 원문을 읽고 쓴 기사 정리(Article, 작성·발행 아이지). 원문 기사는 isBasedOn으로 언론사 발행 NewsArticle을 가리킨다
       // (원문 기사의 작성·발행자를 아이지로 표시하지 않는다).
       { '@type': 'Article', '@id': SITE + url, url: SITE + url, mainEntityOfPage: SITE + url, headline: a.t, inLanguage: 'ko',
-        datePublished: a.d, ...(lead ? { description: lead } : {}), ...(bodyOf(a) ? { articleBody: bodyOf(a).join('\n\n') } : {}),
-        ...(a.img ? { image: hdImg(a.img) } : {}),
+        datePublished: a.d, dateModified: a.d, ...(lead ? { description: lead } : {}), ...(bodyOf(a) ? { articleBody: bodyOf(a).join('\n\n') } : {}),
+        image: OG_DEFAULT,
         author: { '@id': SITE + '/#org' }, publisher: { '@id': SITE + '/#org' }, about: { '@id': SITE + '/#org' }, isPartOf: { '@id': SITE + '/#site' },
         isBasedOn: { '@type': 'NewsArticle', headline: a.t, url: a.u, datePublished: a.d, publisher: { '@type': 'Organization', name: a.m } } },
       crumbs([['홈', '/'], ['언론 보도', '/press'], [a.t, url]])
@@ -660,7 +672,7 @@ NEWS.forEach((g, i) => {
     title: `${g.title} | IEG NEWS`, desc, url, image: abs(firstImg(g)), type: 'article', active: 'newsletter',
     ld: [
       // 소식지는 아이지가 직접 펴내는 글이다
-      { '@type': 'Article', '@id': SITE + url, url: SITE + url, headline: g.title, datePublished: g.slug, inLanguage: 'ko',
+      { '@type': 'Article', '@id': SITE + url, url: SITE + url, headline: g.title, datePublished: g.slug, dateModified: g.slug, inLanguage: 'ko',
         author: { '@id': SITE + '/#org' }, publisher: { '@id': SITE + '/#org' }, isPartOf: { '@id': SITE + '/#site' },
         image: g.pages.map(p => abs(p.src)), about: heads },
       crumbs([['홈', '/'], ['소식지', '/newsletter'], [g.title, url]])
@@ -961,11 +973,23 @@ put('404.html', page({
 
 // 홈: 기존 화면 그대로 + lang·메타데이터·구조화 데이터 + 옛 해시 주소(#/press 등) 이동 + 아래 바로가기(실제 링크)
 const HOME_TITLE_PRE = '홈';
+// 홈 회사 소개·사업 분야(사이트 진단 작업 1): 홈 화면 틀 안에 실제 요소로 넣어 구글이 렌더링한 화면에도 나오게 한다.
+// 사업 분야 글은 회사소개서(AREAS) 그대로, 각 분야는 해당 분야별 가이드로 연결한다.
+const AREA_GUIDE = ['physical-ai-robotics', 'semiconductor', 'smart-factory', 'physical-ai-robotics', 'electrical-control', 'digital-twin-software', 'ieglab-openlab', 'global'];
+const homeAbout = () => `<section class="ieg-tile ieg-about-tile" aria-labelledby="ieg-about-h"><div class="ieg-in"><div class="ieg-panel ieg-home-about">
+<h2 id="ieg-about-h">아이지(IEG)는</h2>
+${ABOUT.map(t => `<p>${esc(t)}</p>`).join('\n')}
+<h2 class="ieg-about-sub">사업 분야</h2>
+<div class="ieg-areas">${AREAS.map((ar, i) => `<article class="ieg-area"><h3>${esc(ar.t)}</h3><p>${esc(ar.d)}</p><ul>${ar.cases.filter(c => c.t).slice(0, 4).map(c => `<li>${esc(c.t)}</li>`).join('')}</ul><a href="/guide/${AREA_GUIDE[i]}">${esc(ar.t)} 자세히 보기</a></article>`).join('')}</div>
+<h2 class="ieg-about-sub">분야별 기술 교육 안내</h2>
+<ul class="ieg-guides">${TOPICS.map(t => `<li><a href="/guide/${t.slug}">${esc(GUIDE_KO.sections.find(x => x.id === 'products').products[t.product[0]].h)}</a></li>`).join('')}<li><a href="/guide">아이지 기술 교육</a></li></ul>
+</div></div></section>`;
 const latest = NEWS[0];
 const homeDesc = `${ORG.name} 뉴스룸. 월간 소식지와 언론 보도, 사업 분야와 설치 사례를 한곳에서 봅니다. 최근 보도: ${PRESS[0].t} (${PRESS[0].m}).`;
 let home = html
   .replace('</body>', `<script>${COPY_JS}</script>
 </body>`)
+  .replace('<!-- IEG_ABOUT -->', homeAbout())
   .replace('<!-- IEG_CONTACT -->', contactBox('/', HOME_TITLE_PRE, 'ko') + '<p class="ieg-home-guide"><a href="/guide">아이지 기술 교육</a></p>')
   .replace('<script type="text/x-dc" data-dc-script', `<script>window.IEG_IMG_HD=${JSON.stringify(IMG_HD)};window.IEG_PRESS_PAGES=${JSON.stringify(Object.fromEntries(PRESS.map(a => [a.u, pressUrl(a)]))).replace(/</g, '\u003c')};</script>
 <script type="text/x-dc" data-dc-script`)
@@ -1152,5 +1176,6 @@ for (const [rel, content] of files) {
   fs.writeFileSync(p, content);
 }
 const copy = (from, to = from) => fs.cpSync(path.join(ROOT, '0', from), path.join(OUT, to), { recursive: true });
-copy('support.js'); copy('uploads'); copy('googlef34efadaefb2b156.html'); copy('naveraf9324587c1df034951b1d753efab9b3.html');
+copy('support.js'); copy('uploads');
+for (const f of fs.readdirSync(path.join(ROOT, '0', 'brand'))) copy('brand/' + f, f); copy('googlef34efadaefb2b156.html'); copy('naveraf9324587c1df034951b1d753efab9b3.html');
 console.log(`빌드 완료: 언론 보도 ${PRESS.length}건(목록 ${PAGE_COUNT}쪽) · 소식지 ${NEWS.length}개 호 · 페이지 ${[...files.keys()].filter(k => k.endsWith('.html')).length}개 · 사이트맵 URL ${allUrls.length}개`);

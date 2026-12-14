@@ -287,3 +287,12 @@
 - 문의 양식 제목 줄: '제목 : [IEG문의] 소속_분야_내용 요약'(영문 'Subject : [IEG Inquiry] Organization_Topic_Summary') — 메일함에서 머리말로 모으고 소속·분야별로 보기 쉽게(사용자 결정 2026-12-14).
 - '문의 양식 보기'를 열면 맨 위에 '양식에 맞추어 작성해 주시면 보다 신속하게 답변드리겠습니다.' 안내(.ieg-contact-note).
 - 네이버 서치어드바이저 소유 확인 파일: 0/naveraf9324587c1df034951b1d753efab9b3.html → 사이트 루트(/naveraf9324587c1df034951b1d753efab9b3.html). 지우지 않는다(지우면 네이버 소유 확인이 풀린다).
+
+## 사이트 진단 반영 (2026-12-14, 참고/IEGNEWS_사이트진단 지시서)
+- **홈 본문이 실제 화면에도**: 홈 화면 틀에 `<main id="main">`(설명형 H1 'IEG NEWS — 주식회사 아이지(IEG) 뉴스룸'은 .sr-only — display:none 아님) + 회사 소개(ABOUT)·사업 분야 8개(AREAS 그대로, 분야별 가이드 링크)·분야별 기술 교육 안내(가이드 8개) — 빌드가 `<!-- IEG_ABOUT -->` 자리를 homeAbout()로 채움. 문의는 `<footer class="ieg-home-foot">` 안.
+- **제호는 H1이 아니다**(`<p class="ieg-mark">`). 페이지마다 H1은 하나(홈은 숨긴 설명형 H1, 기사는 기사 제목).
+- **본문 바로가기**(`.skip-link`, href="#main")를 모든 페이지 맨 앞에. 빌드 페이지 `<main id="main">`.
+- **공유 이미지**: 기사 페이지 og:image·Article.image = /og-default.png(0/brand, IEG NEWS 소유). 언론사 사진은 기사 본문·홈 카드에 그대로 쓴다(사용자: 회사 기사라 사용 가능, 2026-12-14). Article에 dateModified.
+- **메일 주소는 mailto 링크**(주소 글자 자체, 버튼 아님). Organization contactPoint(메일). 전화·주소는 넣지 않는다(사용자: 메일만).
+- **파비콘·로고**: 사용자가 정식 로고를 주기로 함. 받으면 0/brand/에 favicon.ico(16·32·48)·icon-32.png·icon-192.png·icon-512.png·apple-touch-icon.png(180)·site.webmanifest를 두면 모든 페이지 head와 Organization.logo에 자동으로 들어간다(HAS_ICONS). 임시 아이콘은 쓰지 않는다.
+- 검증: 참고/IEGNEWS_사이트진단/verify_seo.py(정적) + 지시서의 브라우저 스니펫(렌더링: h1 1개 설명형, 본문 ≥2000자, /guide/* 8개, main·footer 1개, #main 첫 포커스).

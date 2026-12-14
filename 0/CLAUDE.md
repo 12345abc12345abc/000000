@@ -256,3 +256,10 @@
 - 우월 표현은 언론 보도로 확인된 사실(국내 시장점유율 1위, 세계 최초 DX Labeler, 국내 1호 스마트러닝팩토리, 특허, 투자, 인증, 수출의 탑 등)에 붙인다. 근거 없는 수치·실적은 만들지 않고, 타사를 깎아내리는 사실 주장은 하지 않는다(비교표에서 타사 칸은 '확인할 점' 질문으로).
 - 분야별 페이지 8개(/guide/<slug>, /en/guide/<slug>: smart-factory, semiconductor, physical-ai-robotics, digital-twin-software, ieglab-openlab, dx-labeler, global, electrical-control): 원고 build/guide-topics.mjs(소개글·제목·검색어)와 build/guide-learn.mjs(장비 이해하기 — 구성·원리·배우는 것). 제품·사례·용어·FAQ는 메인 원고에서 골라 쓴다(build.mjs topicPage, PICK). 메인 /guide 위쪽에 분야별 바로가기.
 - 일반 공개 페이지다(숨김 글 아님). 메뉴·홈에는 링크하지 않고 sitemap.xml·llms.txt·llms-full.txt로만 알린다. 두 페이지는 서로 언어 전환 링크와 hreflang으로 연결. FAQPage 구조화 데이터 포함.
+
+## 글꼴·모바일·사진 (2026-12-14)
+- 모든 빌드 페이지(page())도 홈처럼 Pretendard를 불러온다. 없으면 안드로이드 등에서 제호(800 굵기)가 얇게 보인다.
+- 머리 막대는 ≤420px, ≤340px에서 제호·검색·바로가기를 줄여 한 줄에 맞춘다(바로가기 글자는 줄바꿈 금지). 300·320·375·414·768px에서 확인.
+- 기사 페이지 안내 문구('원문을 직접 읽고…', '이 페이지는 …를 소개합니다…저작권…')와 하단 'IEG NEWS는 … 뉴스룸입니다…' 문구는 넣지 않는다(사용자 요청).
+- 고화질 사진: 0/press-images-hd.json = 언론사 썸네일 주소 → 실제로 열리는 원본 주소(확인된 것만). 기사 페이지·홈 1면은 원본, 긴 목록은 썸네일. 새 기사 썸네일이 …/news/thumbnail/…_v150.jpg, …_thum.jpg, newspim …_t1.jpg 꼴이면 원본(…/news/photo/….png 등)을 확인해 이 파일에 더한다.
+- 홈 스크립트를 고친 뒤에는 배포 전에 문법 검사(중복 const 등)를 한다 — 한 번 이름 충돌로 홈이 안 그려진 적 있다.

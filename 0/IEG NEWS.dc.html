@@ -111,6 +111,24 @@
   .ieg-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; width: min(236px, 46vw); }
   /* 검색 버튼: 바로가기 왼쪽의 돋보기 원. 제호는 왼쪽에 붙이고 검색·바로가기는 오른쪽에 모은다. */
   .ieg-nav .ieg-mark { margin-right: auto; }
+  /* 좁은 휴대폰(≤420px): 제호·검색·바로가기가 한 줄에 넘치지 않게 줄인다 */
+  @media (max-width: 420px) {
+    .ieg-in { padding: 0 16px; }
+    .ieg-nav .ieg-in { gap: 6px; }
+    .ieg-mark { font-size: 24px; }
+    .ieg-links { flex: none; width: auto; grid-template-columns: repeat(2, auto); gap: 4px; }
+    .ieg-link { height: 34px; padding: 0 12px; font-size: 14px; white-space: nowrap; }
+    .ieg-mark { min-width: 0; }
+    .ieg-search-btn { width: 36px; height: 36px; }
+  }
+  @media (max-width: 340px) {
+    .ieg-in { padding: 0 12px; }
+    .ieg-nav .ieg-in { gap: 4px; }
+    .ieg-mark { font-size: 19px; letter-spacing: -0.05em; }
+    .ieg-link { height: 32px; padding: 0 8px; font-size: 13px; }
+    .ieg-search-btn { width: 32px; height: 32px; }
+    .ieg-search-btn svg { width: 19px; height: 19px; }
+  }
   .ieg-search-btn {
     flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%;
     color: var(--ink); transition: background .25s var(--ease), color .25s var(--ease);
@@ -1939,15 +1957,18 @@ class Component extends DCLogic {
     // 기사를 누르면 IEG NEWS 기사 페이지(/press/…)로 간다. 그 페이지에서 원문 기사로 넘어간다.
     // 지도(window.IEG_PRESS_PAGES)는 배포 빌드가 넣는다. 지도가 없으면(로컬 미리보기) 원문으로 바로 간다.
     const pressPages = window.IEG_PRESS_PAGES || {};
+    // 고화질 사진 지도(빌드가 넣는다): 썸네일 주소 → 원본 주소. 없으면 그대로.
+    const hdMap = window.IEG_IMG_HD || {};
+    const hd = (u) => (u && hdMap[u]) || u;
     const card = (a) => ({
       date: dateLabel(a.d), media: a.m, title: a.t, url: pressPages[a.u] || a.u, target: pressPages[a.u] ? '_self' : '_blank',
-      note: a.note || '', img: a.img && !s.brokenImg[a.img] ? a.img : ''
+      note: a.note || '', img: a.img && !s.brokenImg[hd(a.img)] ? hd(a.img) : ''
     });
     // 홈: 사진이 있는 최근 기사 PRESS_PREVIEW건을 신문 1면처럼 싣는다. 사진이 깨지면 다음 사진 기사가 올라온다.
     // 같은 사안(s가 같은 기사)은 하나만 — SORTED 순서상 첫 기사(최신, 같은 날이면 상위 매체)를 쓴다.
     const seen = new Set();
     const featured = SORTED.filter(a => {
-      if (!a.img || s.brokenImg[a.img]) return false;
+      if (!a.img || s.brokenImg[hd(a.img)]) return false;
       const key = a.s || a.u;
       if (seen.has(key)) return false;
       seen.add(key);

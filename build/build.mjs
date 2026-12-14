@@ -108,9 +108,10 @@ const nlUrl = (g) => `/newsletter/${g.slug}`;
 const PAGE_COUNT = Math.max(1, Math.ceil(PRESS.length / PER_PAGE));
 const jsonld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 // 기업 정보: 여러 페이지에서 같은 기업으로 묶이도록 @id 하나(SITE/#org). 언론 보도로 확인된 사실만 넣는다.
-// sameAs: 회사가 직접 운영하는 사이트만(공식 SNS 주소는 확인되면 여기에 더한다).
+// sameAs: 회사가 직접 운영하는 사이트·공식 SNS(사용자 제공 2026-12-14).
+const SOCIAL = [['YouTube', 'https://www.youtube.com/@IEGkr'], ['Instagram', 'https://www.instagram.com/ieg.kr/'], ['Facebook', 'https://www.facebook.com/ieg.kr']];
 const ORG_LD = { '@type': 'Organization', '@id': SITE + '/#org', name: ORG.name, alternateName: [ORG.brand, '아이지', 'IEG Co., Ltd.'], url: ORG.url,
-  sameAs: ['https://ieglab.com/'], foundingDate: '2009-03',
+  sameAs: ['https://ieglab.com/', ...SOCIAL.map(([, u]) => u)], foundingDate: '2009-03',
   address: { '@type': 'PostalAddress', addressLocality: '성남시', addressRegion: '경기도', addressCountry: 'KR' },
   description: '스마트팩토리·반도체·로봇·피지컬 AI·전기전자 기술교육장비와 MES·디지털 트윈·XR 교육 소프트웨어를 개발하는 테크에듀 기업. 온라인 기술교육 플랫폼 IEGLAB.COM과 오프라인 실습 공간 OPEN LAB 운영.',
   knowsAbout: ['스마트팩토리 교육장비', '반도체 공정 교육장비', '피지컬 AI 교육장비', '협동로봇 교육장비', 'AMR', '디지털 트윈', 'PLC 실습장비', 'MES', 'XR 교육 콘텐츠', '라벨링 자동화'] };
@@ -296,6 +297,9 @@ const STATIC_CSS = styleMatch[1] + `
 .ieg-contact-form { flex: 1 0 100%; margin: 0; }
 .ieg-contact-form summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink); }
 .ieg-contact-form summary:hover { color: var(--red); }
+.ieg-contact .ieg-contact-sns { margin-top: 6px; font-size: 14px; color: var(--muted); }
+.ieg-contact .ieg-contact-sns a { margin: 0 2px; color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.ieg-contact .ieg-contact-sns a:hover { color: var(--red); }
 .ieg-copy-form { display: inline-flex; align-items: center; height: 30px; margin: 16px 0 0; padding: 0 14px; border: 1px solid rgba(0,0,0,0.16); border-radius: 999px; background: #fff; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600; vertical-align: middle; cursor: pointer; }
 .ieg-copy-form:hover { border-color: var(--red); color: var(--red); }
 .ieg-contact-pre { margin: 14px 0 0; box-sizing: border-box; max-width: 100%; min-width: 0; padding: 16px 18px; border-radius: 12px; background: var(--parch); font-family: var(--font-text); font-size: 14px; line-height: 1.7; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; color: var(--ink); -webkit-user-select: text; user-select: text; }
@@ -354,7 +358,8 @@ function contactBox(url, title, lang = 'ko') {
     : `받는 사람 : ${CONTACT_MAIL}\n제목 :\n\n1. 성함 / 소속(기관·회사) :\n2. 연락처(전화·이메일) :\n3. 문의 분야(교육장비 / 실습실 구축 / IEGLAB·OPEN LAB / DX Labeler / 해외·ODA / 언론·기타) :\n4. 문의 내용 :\n5. 아이지를 알게 된 경로(검색 / ChatGPT 등 AI 답변 / 언론 기사 / 지인 소개 / 전시회 / 기타) : IEG NEWS`;
   return `<section class="ieg-contact-wrap" aria-label="${en ? 'Contact' : '문의'}"><div class="ieg-in"><div class="ieg-contact">
   <div class="ieg-contact-t"><h2>${en ? 'Inquiries' : '문의 안내'}</h2><p>${en ? 'Inquiries regarding training equipment, laboratory setup, quotations and partnerships are received by email.' : '교육장비 도입, 실습실 구축, 견적 및 제휴에 관한 문의는 아래 메일로 접수받고 있습니다.'}</p>
-  <p class="ieg-contact-mail">${en ? 'Email' : '메일'} <b>${CONTACT_MAIL}</b></p></div>
+  <p class="ieg-contact-mail">${en ? 'Email' : '메일'} <b>${CONTACT_MAIL}</b></p>
+  <p class="ieg-contact-sns">${en ? 'Official SNS' : '공식 SNS'} ${SOCIAL.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener me">${n}</a>`).join('<span aria-hidden="true"> · </span>')}</p></div>
   <details class="ieg-contact-form"><summary>${en ? 'View inquiry form' : '문의 양식 보기'}</summary><button class="ieg-copy-form" type="button" data-done="${en ? 'Copied ✓' : '복사됨 ✓'}">${en ? 'Copy form' : '양식 복사'}</button><pre class="ieg-contact-pre">${esc(form)}</pre></details>
 </div></div></section>`;
 }
@@ -387,6 +392,7 @@ function siteFooter() {
       <ul>
         <li><a href="${ORG.url}" target="_blank" rel="noopener">회사 홈페이지 (ieg.kr)</a></li>
         <li><a href="https://ieglab.com/" target="_blank" rel="noopener">IEGLAB.COM</a></li>
+${SOCIAL.map(([n, u]) => `        <li><a href="${u}" target="_blank" rel="noopener me">${n}</a></li>`).join('\n')}
       </ul>
     </div>
     <p class="ieg-foot-guide"><a href="/guide">기술교육장비 가이드</a></p>
@@ -1053,6 +1059,7 @@ ${GUIDE_KO.sections.find(x => x.id === 'cases').cards.map(c => `- ${c.h}: ${c.p}
 - 메일: ${CONTACT_MAIL}
 - 공식 홈페이지: ${ORG.url}
 - 온라인 교육: https://ieglab.com/
+${SOCIAL.map(([n, u]) => `- ${n}: ${u}`).join('\n')}
 
 ## 주요 페이지
 

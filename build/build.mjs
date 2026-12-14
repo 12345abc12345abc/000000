@@ -440,7 +440,6 @@ function siteFooter() {
         <li class="ieg-foot-sns">${snsIcons('ieg-sns')}</li>
       </ul>
     </div>
-    <p class="ieg-foot-guide"><a href="/guide">아이지 기술 교육</a></p>
   </div>
 </footer>`;
 }
@@ -468,6 +467,7 @@ ${ANALYTICS}
       <nav class="ieg-links" aria-label="페이지">
         <a class="ieg-link${active === 'newsletter' ? ' is-on' : ''}" href="/newsletter">소식지</a>
         <a class="ieg-link${active === 'press' ? ' is-on' : ''}" href="/press">언론 보도</a>
+        <a class="ieg-link${active === 'guide' ? ' is-on' : ''}" href="/guide">기술 교육</a>
       </nav>
     </div>
   </header>
@@ -837,7 +837,7 @@ ${G.faqGroups.map(gr => `<h3 class="gd-faq-g">${h(gr.g)} <small>${gr.items.lengt
   if (GUIDE_BANNED.test(plain) || GUIDE_BANNED.test(G.title + G.desc)) throw new Error(`${G.url}: 다른 회사 이름(또는 '경쟁사')이 들어 있습니다: ${(plain.match(GUIDE_BANNED) || [G.title])[0]}`);
   const faqLd = G.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }));
   put(G.url.slice(1) + '/index.html', page({
-    title: G.title, desc: G.desc, url: G.url, lang: G.lang, alternates: GUIDE_ALTS,
+    title: G.title, desc: G.desc, url: G.url, lang: G.lang, alternates: GUIDE_ALTS, active: 'guide',
     image: SITE + '/uploads/biz/a7-1-cover.jpg',
     ld: [
       { '@type': ['FAQPage', 'AboutPage'], '@id': SITE + G.url, url: SITE + G.url, name: G.name, description: G.desc, inLanguage: G.lang, isPartOf: { '@id': SITE + '/#site' }, about: { '@id': SITE + '/#org' }, publisher: { '@id': SITE + '/#org' }, dateModified: GUIDE_LAST,
@@ -916,7 +916,7 @@ ${faq.length ? `<section class="gd-sec" id="faq"><h2>${en ? 'Frequently Asked Qu
   const plain = b.replace(/<[^>]+>/g, ' ');
   if (GUIDE_BANNED.test(plain) || GUIDE_BANNED.test(T.title + T.desc)) throw new Error(`${url}: 다른 회사 이름(또는 '경쟁사')이 들어 있습니다: ${(plain.match(GUIDE_BANNED) || [T.title])[0]}`);
   put(url.slice(1) + '/index.html', page({
-    title: T.title, desc: T.desc, url, lang: L, image: SITE + '/uploads/biz/' + TOPIC_IMG[t.slug],
+    title: T.title, desc: T.desc, url, lang: L, active: 'guide', image: SITE + '/uploads/biz/' + TOPIC_IMG[t.slug],
     alternates: [{ lang: 'ko', url: topicUrl('ko', t) }, { lang: 'en', url: topicUrl('en', t) }, { lang: 'x-default', url: topicUrl('ko', t) }],
     ld: [
       { '@type': 'WebPage', '@id': SITE + url, url: SITE + url, name: T.title, description: T.desc, inLanguage: L, isPartOf: { '@id': SITE + '/#site' }, about: { '@id': SITE + '/#org' }, publisher: { '@id': SITE + '/#org' }, dateModified: GUIDE_LAST,
@@ -986,8 +986,7 @@ const homeDesc = `${ORG.name} 뉴스룸. 월간 소식지와 언론 보도, 사�
 let home = html
   .replace('</body>', `<script>${COPY_JS}</script>
 </body>`)
-  .replace('<!-- IEG_ABOUT -->', homeAbout())
-  .replace('<!-- IEG_CONTACT -->', contactBox('/', HOME_TITLE_PRE, 'ko') + '<p class="ieg-home-guide"><a href="/guide">아이지 기술 교육</a></p>')
+  .replace('<!-- IEG_CONTACT -->', contactBox('/', HOME_TITLE_PRE, 'ko'))
   .replace('<script type="text/x-dc" data-dc-script', `<script>window.IEG_IMG_HD=${JSON.stringify(IMG_HD)};window.IEG_PRESS_PAGES=${JSON.stringify(Object.fromEntries(PRESS.map(a => [a.u, pressUrl(a)]))).replace(/</g, '\u003c')};</script>
 <script type="text/x-dc" data-dc-script`)
   .replace('<html>', '<html lang="ko">')

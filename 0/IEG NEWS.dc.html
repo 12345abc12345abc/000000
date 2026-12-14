@@ -646,7 +646,7 @@
           </div>
           <!-- 가장 최신 기사 하나는 위에 크게, 나머지는 모두 같은 모양의 카드로 -->
           <sc-for list="{{ lead }}" as="item" hint-placeholder-count="1">
-            <a class="ieg-lead" href="{{ item.url }}" target="_blank" rel="noopener">
+            <a class="ieg-lead" href="{{ item.url }}" target="{{ item.target }}" rel="noopener">
               <span class="ieg-lead-img"><img src="{{ item.img }}" alt="" loading="lazy" referrerPolicy="no-referrer"></span>
               <span class="ieg-lead-text">
                 <span class="ieg-meta"><span class="ieg-date">{{ item.date }}</span><span class="ieg-media">{{ item.media }}</span></span>
@@ -656,7 +656,7 @@
           </sc-for>
           <div class="ieg-stories">
             <sc-for list="{{ stories }}" as="item" hint-placeholder-count="6">
-              <a class="ieg-story" href="{{ item.url }}" target="_blank" rel="noopener">
+              <a class="ieg-story" href="{{ item.url }}" target="{{ item.target }}" rel="noopener">
                 <span class="ieg-story-img"><img src="{{ item.img }}" alt="" loading="lazy" referrerPolicy="no-referrer"></span>
                 <span class="ieg-meta"><span class="ieg-date">{{ item.date }}</span><span class="ieg-media">{{ item.media }}</span></span>
                 <span class="ieg-story-title">{{ item.title }}</span>
@@ -709,7 +709,7 @@
           <div class="ieg-row">
             <!-- 썸네일은 사진이 있는 기사에만 둔다. 사진이 깨지면 그 칸을 빼고 글만 남긴다. -->
             <sc-if value="{{ item.img }}" hint-placeholder-val="{{ true }}">
-              <a class="ieg-thumb" href="{{ item.url }}" target="_blank" rel="noopener" tabIndex="-1" aria-hidden="true">
+              <a class="ieg-thumb" href="{{ item.url }}" target="{{ item.target }}" rel="noopener" tabIndex="-1" aria-hidden="true">
                 <img src="{{ item.img }}" alt="" loading="lazy" referrerPolicy="no-referrer">
               </a>
             </sc-if>
@@ -721,7 +721,7 @@
                   <span class="ieg-tag">{{ item.note }}</span>
                 </sc-if>
               </div>
-              <a class="ieg-title" href="{{ item.url }}" target="_blank" rel="noopener">{{ item.title }}</a>
+              <a class="ieg-title" href="{{ item.url }}" target="{{ item.target }}" rel="noopener">{{ item.title }}</a>
             </div>
           </div>
         </sc-for>
@@ -1936,8 +1936,11 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state;
 
+    // 기사를 누르면 IEG NEWS 기사 페이지(/press/…)로 간다. 그 페이지에서 원문 기사로 넘어간다.
+    // 지도(window.IEG_PRESS_PAGES)는 배포 빌드가 넣는다. 지도가 없으면(로컬 미리보기) 원문으로 바로 간다.
+    const pages = window.IEG_PRESS_PAGES || {};
     const card = (a) => ({
-      date: dateLabel(a.d), media: a.m, title: a.t, url: a.u,
+      date: dateLabel(a.d), media: a.m, title: a.t, url: pages[a.u] || a.u, target: pages[a.u] ? '_self' : '_blank',
       note: a.note || '', img: a.img && !s.brokenImg[a.img] ? a.img : ''
     });
     // 홈: 사진이 있는 최근 기사 PRESS_PREVIEW건을 신문 1면처럼 싣는다. 사진이 깨지면 다음 사진 기사가 올라온다.

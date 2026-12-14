@@ -263,7 +263,9 @@ const STATIC_CSS = styleMatch[1] + `
 .ieg-contact-form { flex: 1 0 100%; margin: 0; }
 .ieg-contact-form summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink); }
 .ieg-contact-form summary:hover { color: var(--red); }
-.ieg-contact-pre { flex: 1 0 100%; box-sizing: border-box; max-width: 100%; min-width: 0; margin: 0; padding: 16px 18px; border-radius: 12px; background: var(--parch); font-family: var(--font-text); font-size: 14px; line-height: 1.7; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; color: var(--ink); -webkit-user-select: text; user-select: text; }
+.ieg-copy-form { display: inline-flex; align-items: center; height: 26px; margin-left: 6px; padding: 0 10px; border: 1px solid rgba(0,0,0,0.16); border-radius: 999px; background: #fff; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600; vertical-align: middle; cursor: pointer; }
+.ieg-copy-form:hover { border-color: var(--red); color: var(--red); }
+.ieg-contact-pre { margin: 10px 0 0; box-sizing: border-box; max-width: 100%; min-width: 0; margin: 0; padding: 16px 18px; border-radius: 12px; background: var(--parch); font-family: var(--font-text); font-size: 14px; line-height: 1.7; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; color: var(--ink); -webkit-user-select: text; user-select: text; }
 .ieg-site-foot, .ieg-site-foot { padding: 40px 0 56px; font-size: 14px; color: var(--muted); }
 .ieg-site-foot .ieg-in { display: grid; gap: 24px; }
 @media (min-width: 900px) { .ieg-site-foot .ieg-in { grid-template-columns: 1.4fr 1fr 1fr; } }
@@ -310,10 +312,9 @@ function contactBox(url, title, lang = 'ko') {
     ? `To : ${CONTACT_MAIL}\nSubject :\n\n1. Name / Organization :\n2. Phone / Email :\n3. Topic (training equipment / lab setup / IEGLAB·OPEN LAB / DX Labeler / overseas·ODA / press·other) :\n4. Inquiry :\n5. How did you find IEG? (search / AI answer such as ChatGPT / news article / referral / exhibition / other) : IEG NEWS`
     : `받는 사람 : ${CONTACT_MAIL}\n제목 :\n\n1. 성함 / 소속(기관·회사) :\n2. 연락처(전화·이메일) :\n3. 문의 분야(교육장비 / 실습실 구축 / IEGLAB·OPEN LAB / DX Labeler / 해외·ODA / 언론·기타) :\n4. 문의 내용 :\n5. 아이지를 알게 된 경로(검색 / ChatGPT 등 AI 답변 / 언론 기사 / 지인 소개 / 전시회 / 기타) : IEG NEWS`;
   return `<section class="ieg-contact-wrap" aria-label="${en ? 'Contact' : '문의'}"><div class="ieg-in"><div class="ieg-contact">
-  <div class="ieg-contact-t"><h2>${en ? 'Contact IEG' : '문의하기'}</h2><p>${en ? 'Copy the form below, fill it in and send it by email.' : '아래 양식을 복사해 작성한 뒤 메일로 보내 주세요.'}</p>
-  <p class="ieg-contact-mail">${en ? 'Email' : '메일'} <b>${CONTACT_MAIL}</b></p></div>
-  <div class="ieg-contact-b"><button class="ieg-btn is-main ieg-copy-form" type="button" data-done="${en ? 'Copied ✓' : '복사했습니다 ✓'}">${en ? 'Copy form' : '양식 복사'}</button></div>
-  <pre class="ieg-contact-pre">${esc(form)}</pre>
+  <div class="ieg-contact-t"><h2>${en ? 'Contact IEG' : '문의하기'}</h2><p>${en ? 'Training equipment, lab setup, quotes or partnerships — email us anytime.' : '교육장비 도입, 실습실 구축, 견적, 제휴 등 메일로 문의해 주세요.'}</p>
+  <p class="ieg-contact-mail">${en ? 'Email' : '메일'} <b>${CONTACT_MAIL}</b> <button class="ieg-copy-form" type="button" data-done="${en ? 'Copied ✓' : '복사됨 ✓'}">${en ? 'Copy form' : '양식 복사'}</button></p></div>
+  <details class="ieg-contact-form"><summary>${en ? 'View inquiry form' : '문의 양식 보기'}</summary><pre class="ieg-contact-pre">${esc(form)}</pre></details>
 </div></div></section>`;
 }
 // 문의 양식 복사(모든 페이지·홈 공통). 템플릿 안에 스크립트를 둘 수 없어 window에서 받는다.

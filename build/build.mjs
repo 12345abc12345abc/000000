@@ -150,6 +150,15 @@ const STATIC_CSS = styleMatch[1] + `
 .ieg-links-list a:hover { color: var(--red); }
 .ieg-nl-page { margin: 0 0 40px; }
 .ieg-nl-page img { display: block; width: 100%; max-width: 760px; margin: 0 auto 24px; box-shadow: var(--shadow-photo); background: #fff; }
+/* 소식지 지면: 홈과 같은 효과 — 커서를 올리면 빛줄기가 '샤악' 스치고 살짝 떠오른다(.ieg-sheet와 같은 모양) */
+.ieg-shine { position: relative; display: block; overflow: hidden; width: fit-content; max-width: 100%; margin: 0 auto 24px; box-shadow: var(--shadow-photo); background: #fff; cursor: zoom-in; transition: transform .4s var(--ease); }
+.ieg-shine img { margin: 0 !important; box-shadow: none !important; }
+.ieg-shine::after { content: ""; position: absolute; top: -10%; bottom: -10%; left: -60%; width: 55%; pointer-events: none;
+  background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.15) 30%, rgba(255,255,255,0.85) 50%, rgba(255,250,230,0.15) 70%, rgba(255,255,255,0) 100%);
+  transform: skewX(-12deg); opacity: 0; }
+.ieg-shine:hover::after, a:hover > .ieg-shine::after { animation: iegShine .85s cubic-bezier(.3,.6,.3,1) both; }
+.ieg-shine:hover, a:hover > .ieg-shine { transform: translateY(-4px); }
+@media (prefers-reduced-motion: reduce) { .ieg-shine:hover, a:hover > .ieg-shine { transform: none; } }
 .ieg-nl-text { max-width: 720px; margin: 0 auto; }
 .ieg-nl-fold { max-width: 720px; margin: 0 auto; }
 .ieg-nl-fold > summary { display: flex; align-items: center; justify-content: center; gap: 6px; width: fit-content; margin: 0 auto; padding: 8px 16px; border: 1px solid rgba(0,0,0,0.16); border-radius: 999px; background: #fff; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer; list-style: none; }
@@ -162,6 +171,7 @@ const STATIC_CSS = styleMatch[1] + `
 .ieg-nl-text p { margin: 0 0 12px; font-size: 17px; line-height: 1.75; word-break: keep-all; }
 .ieg-nl-card { display: block; text-align: center; }
 .ieg-nl-card img { width: 100%; max-width: 520px; box-shadow: var(--shadow-photo); background: #fff; }
+.ieg-nl-card .ieg-shine { margin-bottom: 0; } .ieg-nl-card .ieg-shine img { display: block; }
 .ieg-nl-card span { display: block; margin-top: 12px; font-weight: 600; }
 .ieg-nl-card:hover span { color: var(--red); }
 .ieg-sum { margin: 0 0 18px; }
@@ -659,7 +669,7 @@ put('newsletter/index.html', page({
   body: panel(`<div class="ieg-sec-head"><h1>소식지</h1><p class="ieg-note">월간 주요 소식</p></div>
 ${NEWS.map(g => `<article class="ieg-issue">
   <p class="ieg-issue-label"><span><span class="ieg-issue-y">${esc(g.y)}.</span><span class="ieg-issue-m">${esc(g.m)}</span></span></p>
-  <a class="ieg-nl-card" href="${nlUrl(g)}" data-nl="${g.slug}" data-pi="0"><img src="${esc(abs(firstImg(g)))}" alt="${esc(pageAlt(g, g.pages[0], 0))}" loading="lazy"><span>${esc(g.title)} 보기 (${g.pages.length}면)</span></a>
+  <a class="ieg-nl-card" href="${nlUrl(g)}" data-nl="${g.slug}" data-pi="0"><span class="ieg-shine"><img src="${esc(abs(firstImg(g)))}" alt="${esc(pageAlt(g, g.pages[0], 0))}" loading="lazy"></span><span>${esc(g.title)} 보기 (${g.pages.length}면)</span></a>
 </article>`).join('\n')}`),
   extra: NL_VIEWER()
 }));
@@ -683,7 +693,7 @@ NEWS.forEach((g, i) => {
 <h1 class="ieg-art-h1">${esc(g.title)}</h1>
 <p class="ieg-kicker">${esc(ORG.name)} 발행 · ${esc(g.y)}년 ${Number(g.m)}월 · ${g.pages.length}면 — 지면을 누르면 크게, 두 번 누르면 글로 볼 수 있습니다.</p>
 ${g.pages.map((p, pi) => `<section class="ieg-nl-page" aria-label="${pi + 1}면">
-  <a class="ieg-zoom-link" href="${esc(abs(p.src))}" target="_blank" rel="noopener" data-nl="${g.slug}" data-pi="${pi}"><img src="${esc(abs(p.src))}" alt="${esc(pageAlt(g, p, pi))}" loading="${pi ? 'lazy' : 'eager'}"></a>
+  <a class="ieg-zoom-link ieg-shine" href="${esc(abs(p.src))}" target="_blank" rel="noopener" data-nl="${g.slug}" data-pi="${pi}"><img src="${esc(abs(p.src))}" alt="${esc(pageAlt(g, p, pi))}" loading="${pi ? 'lazy' : 'eager'}"></a>
   ${(p.text || []).length ? `<details class="ieg-nl-fold"><summary>${pi + 1}면 글 보기</summary><div class="ieg-nl-text">${p.text.map(x => `<h2>${esc(x.h)}</h2>${(x.p || []).map(t => `<p>${esc(t)}</p>`).join('')}`).join('\n')}</div></details>` : ''}
 </section>`).join('\n')}
 <h2 class="ieg-sub">다른 호</h2>
